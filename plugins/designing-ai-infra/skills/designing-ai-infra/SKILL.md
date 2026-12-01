@@ -3,6 +3,8 @@ name: designing-ai-infra
 description: Use when sizing, designing, reviewing, or debugging AI infrastructure for LLM inference or training — GPU and accelerator memory, KV cache, FLOPs, roofline bounds, batching, TTFT and TPOT, distributed and disaggregated inference, parallelism, supernodes and datacenter networks, checkpointing, resource pools for agents and RL, token and task cost, edge-cloud placement. Not for designing an agent's own logic, prompts, tools or memory (use developing-ai-agents); agent workload on infrastructure belongs here.
 ---
 
+Read this whole file before you act - about 13500 tokens. Unless the whole file is already in your context, use `cat`, and if the output is cut, read the rest in parts; never stop at `head`, `rg` or a few lines: the second half holds the key mechanisms from batching and distributed inference to training, networks, resource pools and edge-cloud placement, the task route, the result format and the list of all materials.
+
 # Проектирование AI-инфраструктуры
 
 Считай инфраструктуру количественно: сначала память, затем нижняя граница времени, затем узкое место, затем сверка с измерением. Опирайся на русский перевод книги Bojie Li «AI Infra in Depth: Quantitative Analysis and System Design» («AI-инфраструктура изнутри») и на факты текущего проекта. Числа считает `scripts/calc.py`, а не модель в уме.
