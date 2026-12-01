@@ -3,7 +3,7 @@ name: designing-ai-infra
 description: Use when sizing, designing, reviewing, or debugging AI infrastructure for LLM inference or training — GPU and accelerator memory, KV cache, FLOPs, roofline bounds, batching, TTFT and TPOT, distributed and disaggregated inference, parallelism, supernodes and datacenter networks, checkpointing, resource pools for agents and RL, token and task cost, edge-cloud placement. Not for designing an agent's own logic, prompts, tools or memory (use developing-ai-agents); agent workload on infrastructure belongs here.
 ---
 
-Read this whole file before you act - about 13500 tokens. Unless the whole file is already in your context, use `cat`, and if the output is cut, read the rest in parts; never stop at `head`, `rg` or a few lines: the second half holds the key mechanisms from batching and distributed inference to training, networks, resource pools and edge-cloud placement, the task route, the result format and the list of all materials.
+Read this whole file before you act - about 7500 tokens. Unless the whole file is already in your context, use `cat`, and if the output is cut, read the rest in parts; never stop at `head`, `rg` or a few lines: the second half holds the task route, the result format and the list of all materials; the key mechanisms are in references/mechanisms.md.
 
 # Проектирование AI-инфраструктуры
 
@@ -73,84 +73,7 @@ Read this whole file before you act - about 13500 tokens. Unless the whole file 
 
 ## Ключевые механизмы
 
-### Память и KV
-
-- Бюджет пишется для каждой карты: свободная память одной карты служит вычислениям другой только после смены размещения данных (`references/source-book/chapter8.md:52`).
-- Хватает на веса ≠ хватит на целевой параллелизм: KV всех запросов резервируется под состояние к концу генерации, плюс рабочая область и резерв среды (`references/source-book/chapter1.md:446`, `references/source-book/chapter8.md:52`).
-- KV на токен задаёт внимание. GQA и MQA сокращают число KV-голов, но `QKᵀ` и `AV` по-прежнему идут по всем головам запросов; MLA хранит на токен узкую латентную переменную, но её объём всё равно растёт с длиной контекста; локальное окно читает только ближайшие позиции; линейное внимание держит состояние фиксированного размера (`references/source-book/chapter2.md:312`, `references/source-book/chapter2.md:334`, `references/source-book/chapter2.md:360`, `references/source-book/chapter2.md:396`).
-- Хранится ≠ читается: прирост на токен, хранимое при длине N и читаемое за шаг decode считаются отдельно; у сжатых и индексных схем чтение бывает и меньше, и больше хранимого (`references/source-book/chapter2.md:454`).
-- MoE: в каждом слое хранятся все маршрутизируемые эксперты (`references/source-book/chapter2.md:532`); FLOPs растут с числом назначений токенов, а чтение весов — с числом разных экспертов, к которым обратился batch (`references/source-book/chapter2.md:542`).
-- Число запросов меняется скачками: остаток памяти должен вместить полное состояние запроса (`references/source-book/chapter2.md:805`). Страничное KV теряет место только в последнем блоке, общий префикс хранится один раз (`references/source-book/chapter8.md:232`).
-- Квантизация хранит значения группами со scale; при низкой разрядности метаданные — заметная доля байтов, и она растёт с уменьшением разрядности (`references/source-book/chapter8.md:386`).
-
-### Нижняя граница времени и разрыв с измерением
-
-- `max(F/Π, R/β)` — при полном перекрытии чтения и вычислений; без перекрытия времена складываются (`references/source-book/chapter1.md:271`).
-- Decode при малом batch упирается в чтение весов и KV: рост пика FLOP/s его не ускоряет; помогают полоса, меньше байт и повторное использование (`references/source-book/chapter1.md:271`, `references/source-book/chapter1.md:446`).
-- Точка перехода `B* = b_W·Π/(2β)` учитывает только веса. С KV каждого запроса `T ≈ max(B·F₁/Π, (R_W + B·R_state)/β)`, и чем длиннее контекст, тем раньше кончается выигрыш batch (`references/source-book/chapter1.md:333`, `references/source-book/chapter2.md:236`).
-- Пик зависит от точности входа и накопления; выбор пика может поменять доминирующий член. Выше точки пересечения оценивают MFU, ниже — MBU (`references/source-book/chapter4.md:971`).
-- Разрыв с замером: сначала поправить область учёта, затем устранять накладные расходы — нужны оба шага (`references/source-book/chapter4.md:1053`).
-- Если ускоритель ждёт отправки kernel с хоста, быстрый ускоритель не поможет; CUDA Graph снимает повторяющуюся работу хоста, узлы графа выполняются по-прежнему (`references/source-book/chapter5.md:796`, `references/source-book/chapter5.md:820`). Выигрыш оператора переводи в выигрыш запроса по закону Амдала (`references/source-book/chapter5.md:934`) и критическому пути: ускоренная ветвь может уступить место другой (`references/source-book/chapter5.md:946`).
-- Порядок выполнения и форма тайла задают, сколько раз данные проходят через интерфейс памяти (`references/source-book/chapter5.md:184`); большой блок читает меньше, но может получить меньшую пропускную способность (`references/source-book/chapter5.md:227`). Слияние поэлементных операторов убирает запись и чтение промежуточного тензора; ёмкость промежуточных тензоров и объём обращений к ним — разные величины (`references/source-book/chapter5.md:345`).
-
-### Batch, очередь, SLO
-
-- Batch уменьшает чтение весов на выходной токен, но увеличивает объём размещённых данных; KV каждого запроса читается отдельно, чтение KV догоняет чтение весов при `b_KV = ⌈D_w/(L·k)⌉` (`references/source-book/chapter8.md:104`).
-- Пропускную способность и задержку указывай вместе: каждый запрос проходит очередь и выполнение всего batch (`references/source-book/chapter1.md:446`).
-- Непрерывный batching сокращает общее время, но чужой длинный prefill растягивает ITL текущих запросов; блок prefill — самый крупный, который ещё укладывается в ITL (`references/source-book/chapter8.md:165`, `references/source-book/chapter8.md:191`).
-- Нагрузку считай по окнам: время простоя прошлой минуты не спасает от всплеска. Заполненный пул KV держит новые запросы в очереди, даже если часть вычислительных блоков простаивает (`references/source-book/chapter3.md:75`). Закон Литтла `n̄ = λ·T̄` задаёт число запросов и KV в системе (`references/source-book/chapter8.md:598`).
-- Выгрузка весов в память хоста освобождает место под KV, но каждый шаг переносит те же байты по каналу: предвыборка перекрывает перенос с вычислениями, не уменьшая число байтов, и если перенос за шаг дольше шага decode, шаг не короче переноса; чистая экономия памяти меньше выгруженного объёма на буфер предвыборки (`references/source-book/chapter8.md:432`).
-- Эффективная пропускная способность считает только правильные и вовремя завершённые запросы (`references/source-book/chapter8.md:616`).
-- Спекулятивное декодирование окупается, если полный раунд короче `E[N]` обычных шагов, с учётом подготовки черновика (`references/source-book/chapter8.md:536`).
-
-### Распределённый инференс
-
-- Полные реплики, PD, AF и общий KV делят разное; для каждого ресурса нужно `λ·d_r < n_r` (`references/source-book/chapter9.md:17`). При близких потребностях этапов реплики уже сбалансированы, разделение добавит только передачу (`references/source-book/chapter9.md:63`).
-- PD в однородном кластере: по автору, GPU-секунды на запрос до и после разделения одинаковы, поэтому однородное разделение не может повысить пропускную способность (восемь A100: 3,05 → 2,83 запроса/s); русское издание ограничивает этот вывод условиями примера. В однородном кластере обычно сначала применяют блочный prefill, а PD — ради изоляции очередей и стабильного ITL. Если batch или параллелизм P и D выбраны иначе, оцени GPU-секунды этапов заново; goodput при одинаковых SLO сравнивай отдельно от общего throughput. В гетерогенном кластере выигрыш дают различия железа (`references/source-book/chapter9.md:154`).
-- Передача KV: её время — минимальное ожидание запроса, а разность скоростей поступления и передачи — темп роста очереди (`references/source-book/chapter9.md:100`).
-- Соотношение пулов задаёт состав запросов: попадание префикса смещает ресурсы к D, короткий вывод — к P (`references/source-book/chapter9.md:218`). Если узкое место D, добавление P очередь не сократит (`references/source-book/chapter9.md:795`).
-- Большой EP: сначала найди узкое место (горячая группа, dispatch, combine); расширение EP само не увеличивает batch эксперта; отбрасывание токенов и смена top-k меняют модель и балансировкой не считаются (`references/source-book/chapter9.md:354`, `references/source-book/chapter9.md:304`, `references/source-book/chapter9.md:428`).
-- Общий KV не возникает из суммы объёмов; маршрутизация с учётом кэша начинается с выбора цели: время целевого запроса или завершение всех задач (`references/source-book/chapter9.md:499`, `references/source-book/chapter9.md:611`). Вывод, возвращённый пользователю, не означает сохранённого KV (`references/source-book/chapter9.md:718`).
-
-### Обучение и checkpoint
-
-- `6ND` — грубая оценка; поэлементный расчёт добавляет внимание и словарную голову, и эффективность оценивают по скорректированной границе (`references/source-book/chapter3.md:442`). Срок — `F/(p·Π·MFU)` плюс ожидания и сбои (`references/source-book/chapter10.md:116`).
-- Adam в смешанной точности — около 16 байт на обучаемый параметр (с градиентами FP32 — 18, формат указывай явно); копия операндов в FP8 не сводит его к 1 байту; в MoE состояние считается по всем экспертам (`references/source-book/chapter10.md:59`, `references/source-book/chapter3.md:384`).
-- ZeRO/FSDP шардирует постоянное состояние, но постоянное состояние и пик памяти уменьшаются в разной степени: размер буфера полных весов задаёт модуль, а не число GPU, и активации живут рядом с ним (`references/source-book/chapter10.md:151`).
-- Повторное вычисление активаций обменивает вычисления на память; выгрузка на хост превращает нехватку памяти в вопрос, успеет ли передача: ожидание `max(0, V/B − W)`, где W — окно между возможным началом передачи и моментом, когда данные нужны (`references/source-book/chapter10.md:211`, `references/source-book/chapter10.md:243`).
-- Если batch уже значительно больше критического, добавленные GPU сокращают лишь время шага (сильное масштабирование), а не число шагов (`references/source-book/chapter10.md:21`).
-- Конвейер: `u = m/(m + p − 1)`; 1F1B не уменьшает пузырь, а раньше освобождает активации; ни одно расписание не выигрывает сразу по времени и по резидентности (`references/source-book/chapter10.md:328`).
-- Checkpoint: `τ* = √(2c/λ)`; по статистике Meta частота прерываний задания пропорциональна числу ускорителей; минимум пологий (`references/source-book/chapter10.md:559`); асинхронный снимок годен для восстановления только после фиксации (`references/source-book/chapter10.md:533`). Шаг задаёт самый медленный узел, а не среднее (`references/source-book/chapter10.md:606`).
-- RL: считай пригодные для обучения траектории или токены в секунду; при переключении этапов два набора данных могут не поместиться вместе (`references/source-book/chapter10.md:635`, `references/source-book/chapter10.md:651`).
-
-### Сети и коллективные операции
-
-- Кольцо `2(n−1)α + 2(n−1)M/(nB)`, дерево `2·log₂n·(α + M/B)`: малые сообщения выигрывают от меньшего числа раундов (дерево), крупные — у кольца; при малом M удвоение полосы почти ничего не даёт (`references/source-book/chapter6.md:490`).
-- Граница `M = α·B`: выше неё повышай полосу, ниже — сокращай число передач (`references/source-book/chapter7.md:208`).
-- Выбор параллелизма — по тому, что и как часто передаётся. DP объединяет градиенты всех участников редукцией; её алгоритм и размещение участников по серверам задают, какая часть объёма идёт между серверами (`references/source-book/chapter7.md:120`). При TP карта зачастую получает лишь часть вклада в выход, частичные суммы складываются внутри слоя, и этот обмен прямо задерживает следующие операторы; PP переносит обмен на границы стадий, но загрузка конвейера зависит от числа готовых micro-batch; EP — dispatch и combine, объём зависит от размещения экспертов (`references/source-book/chapter6.md:80`, `references/source-book/chapter7.md:208`, `references/source-book/chapter6.md:300`, `references/source-book/chapter2.md:573`).
-- TP шире числа KV-голов дублирует KV (`references/source-book/chapter6.md:148`); для decode с малым параллелизмом важнее сократить синхронизацию между серверами внутри слоя и ускорить запуск и завершение операций (`references/source-book/chapter7.md:908`).
-- Сквозная полоса — самый медленный участок, полосы участков не складываются (`references/source-book/chapter7.md:41`). Иерархическая редукция через несколько независимых сетевых карт почти ничего не стоит и даёт каждой карте свою часть; при общем межсерверном интерфейсе она быстрее, только если дополнительная локальная редукция дешевле сэкономленной удалённой передачи (`references/source-book/chapter7.md:120`); сетевая карта работает, только если алгоритм направляет на неё байты (`references/source-book/chapter7.md:269`).
-- Перекрытие обмена и вычислений измеряй при одновременном запуске, а не вычитанием; фиксированный All-to-All не равен реальному обмену MoE (`references/source-book/chapter6.md:557`).
-- Больший суперузел даёт ёмкость и суммарную полосу, но не скорость одного сеанса (`references/source-book/chapter6.md:1021`). Управление перегрузкой должно не только останавливать рост очереди, но и оставлять запас полосы на её опустошение (`references/source-book/chapter7.md:700`).
-
-### Пул ресурсов, нагрузка агентов и стоимость
-
-- Потребность ресурса = интенсивность задач × потребность на задачу; в сквозном примере книги первой кончается память сред, а не CPU, и медленная модель увеличивает эту память, потому что среды живут дольше (`references/source-book/chapter11.md:62`).
-- Остановка сама по себе не освобождает память: пока среду и KV не выгрузили и не пересоздали, они занимают ёмкость, поэтому ожидание инструмента — вопрос ёмкости (`references/source-book/chapter11.md:33`, `references/source-book/chapter3.md:29`, `references/source-book/chapter9.md:76`). Держать, приостановить или пересоздать среду — решается по окну ожидания и цене сохранения и восстановления (`references/source-book/chapter11.md:203`).
-- Рост префикса: кэш сокращает пересчёт, но внимание по-прежнему читает весь старый контекст; выгода зависит от места правки (`references/source-book/chapter3.md:151`), а динамическая метка в начале промпта ломает повторное использование (`references/source-book/chapter8.md:310`).
-- Параллельные ветви сокращают критический путь, но умножают состояние в памяти (`references/source-book/chapter3.md:209`).
-- Суммы свободных GPU недостаточно: групповое выделение требует ресурсов на подходящих узлах одновременно (`references/source-book/chapter11.md:294`).
-- RL: итерация = генерация + проверка + обновление + публикация весов; добавление ускорителей rollout сокращает только параллелизуемую часть генерации (`references/source-book/chapter11.md:370`).
-- Стоимость успешной задачи `c/p`; новый метод выгоден при `p₂/p₁ > c₂/c₁` (`references/source-book/chapter3.md:173`); неуспешные попытки остаются в числителе (`references/source-book/chapter11.md:625`). При равной вероятности успеха и достаточной производительности свой сервис выгоднее API при `N > F/(c − v)` (`references/source-book/chapter11.md:552`).
-
-### Устройство, периферия и облако
-
-- `T = S_u/B_u + R + T_c + S_d/B_d`; уменьшение файла сокращает только отправку (`references/source-book/chapter12.md:13`). Облако оправдано, лишь если сэкономленное время вычислений больше добавленных передачи и ожидания (`references/source-book/chapter12.md:3`).
-- Устройство: полоса памяти ограничивает шаг decode, ёмкость — модель и контекст, энергия — длительность работы. Граница выше срока исключает вариант, граница ниже срока лишь не исключает его (`references/source-book/chapter12.md:156`).
-- Мультимодальный запрос — цепочка E → P → D: размер изображения задаёт работу кодировщика, число визуальных токенов — работу языковой части; считай их отдельно (`references/source-book/chapter3.md:286`). В реальном времени важен запас буфера воспроизведения: предварительная буферизация увеличивает запас, но откладывает начало (`references/source-book/chapter3.md:334`).
-- В Computer Use ожидание каждого раунда накапливается за задачу (`references/source-book/chapter12.md:114`).
-- Установление соединения платится один раз, передача — в каждом раунде; окно и ACK задают эффективную полосу (`references/source-book/chapter12.md:319`, `references/source-book/chapter12.md:329`).
-- Перенос сеанса оправдан, если ожидаемая экономия покрывает подготовку к переносу с запасом (`references/source-book/chapter12.md:259`, `references/source-book/chapter12.md:630`).
+Механизмы книги по разделам — память и KV; нижняя граница времени и разрыв с измерением; batch, очередь, SLO; распределённый инференс; обучение и checkpoint; сети и коллективные операции; пул ресурсов, нагрузка агентов и стоимость; устройство, периферия и облако — в [mechanisms.md](references/mechanisms.md). Читай раздел, нужный задаче, до расчёта.
 
 ## Маршрут по задаче
 
@@ -192,7 +115,7 @@ Read this whole file before you act - about 13500 tokens. Unless the whole file 
 
 ## Все материалы
 
-**Быстрый путь и справочники:** [cheatsheet.md](references/cheatsheet.md) — порядок анализа на одной странице и команда под каждый вопрос · [numbers.md](references/numbers.md) — числа книги с условиями и якорями · [fallacies.md](references/fallacies.md) — заблуждения по симптомам: почему неверно и как проверить · [glossary.md](references/glossary.md) — термины · [source-map.md](references/source-map.md) — карта книги по темам, drift gate и сноски · `references/source-map.lock.json` — sha256 строк-якорей, по нему валидатор ловит сдвиг текста книги.
+**Быстрый путь и справочники:** [mechanisms.md](references/mechanisms.md) — ключевые механизмы книги по разделам · [cheatsheet.md](references/cheatsheet.md) — порядок анализа на одной странице и команда под каждый вопрос · [numbers.md](references/numbers.md) — числа книги с условиями и якорями · [fallacies.md](references/fallacies.md) — заблуждения по симптомам: почему неверно и как проверить · [glossary.md](references/glossary.md) — термины · [source-map.md](references/source-map.md) — карта книги по темам, drift gate и сноски · `references/source-map.lock.json` — sha256 строк-якорей, по нему валидатор ловит сдвиг текста книги.
 
 **Конспекты глав:** [ch00 предисловие и метод](references/chapters/ch00-preface.md) · [ch01 основы, единицы, нижняя граница](references/chapters/ch01-ai-infra-basics.md) · [ch02 архитектура модели, KV, MoE](references/chapters/ch02-model-architecture.md) · [ch03 нагрузки инференса, агентов и обучения](references/chapters/ch03-workloads.md) · [ch04 ускорители](references/chapters/ch04-accelerators.md) · [ch05 операторы и среда выполнения](references/chapters/ch05-operators-runtime.md) · [ch06 суперузлы и параллелизм](references/chapters/ch06-supernodes.md) · [ch07 сеть дата-центра](references/chapters/ch07-datacenter-network.md) · [ch08 оптимизация инференса](references/chapters/ch08-inference-optimization.md) · [ch09 распределённый инференс](references/chapters/ch09-distributed-inference.md) · [ch10 системы обучения](references/chapters/ch10-training-systems.md) · [ch11 пул ресурсов и среды](references/chapters/ch11-resource-scheduling.md) · [ch12 устройство, периферия и облако](references/chapters/ch12-edge-cloud.md)
 
