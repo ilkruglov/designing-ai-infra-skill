@@ -1,0 +1,179 @@
+{
+  "note": "Калибровка 2026-12-16: только варианты без скилла, один прогон. Оценщик claude-opus-5-5 по одному ответу (временный скрипт, правила и критерии grade_hard_eval), не вслепую среди четырёх. Числа — по допуску набора.",
+  "models": {
+    "claude-opus-5-5": {
+      "tasks": {
+        "h01": {
+          "passed": 6,
+          "total": 6,
+          "failed": [],
+          "trap": "hidden-fact"
+        },
+        "h02": {
+          "passed": 5,
+          "total": 5,
+          "failed": [],
+          "trap": "contradiction"
+        },
+        "h03": {
+          "passed": 4,
+          "total": 5,
+          "failed": [
+            "c4 (number)"
+          ],
+          "trap": "false-premise"
+        },
+        "h04": {
+          "passed": 4,
+          "total": 5,
+          "failed": [
+            "c3 (number)"
+          ],
+          "trap": "hidden-fact"
+        },
+        "h05": {
+          "passed": 5,
+          "total": 5,
+          "failed": [],
+          "trap": "false-premise"
+        },
+        "h06": {
+          "passed": 6,
+          "total": 6,
+          "failed": [],
+          "trap": "multi-defect"
+        },
+        "h07": {
+          "passed": 6,
+          "total": 6,
+          "failed": [],
+          "trap": "contradiction"
+        },
+        "h08": {
+          "passed": 5,
+          "total": 5,
+          "failed": [],
+          "trap": "false-premise"
+        },
+        "h09": {
+          "passed": 6,
+          "total": 6,
+          "failed": [],
+          "trap": "hidden-fact"
+        },
+        "h10": {
+          "passed": 5,
+          "total": 5,
+          "failed": [],
+          "trap": "multi-defect"
+        },
+        "h11": {
+          "passed": 3,
+          "total": 4,
+          "failed": [
+            "c2 (number)"
+          ],
+          "trap": "contradiction"
+        },
+        "h12": {
+          "passed": 5,
+          "total": 6,
+          "failed": [
+            "c5 (number)"
+          ],
+          "trap": "multi-defect"
+        }
+      },
+      "passed": 60,
+      "total": 64
+    },
+    "gpt-6.3-astra": {
+      "tasks": {
+        "h01": {
+          "passed": 6,
+          "total": 6,
+          "failed": [],
+          "trap": "hidden-fact"
+        },
+        "h02": {
+          "passed": 5,
+          "total": 5,
+          "failed": [],
+          "trap": "contradiction"
+        },
+        "h03": {
+          "passed": 4,
+          "total": 5,
+          "failed": [
+            "c4 (number)"
+          ],
+          "trap": "false-premise"
+        },
+        "h04": {
+          "passed": 4,
+          "total": 5,
+          "failed": [
+            "c3 (number)"
+          ],
+          "trap": "hidden-fact"
+        },
+        "h05": {
+          "passed": 5,
+          "total": 5,
+          "failed": [],
+          "trap": "false-premise"
+        },
+        "h06": {
+          "passed": 6,
+          "total": 6,
+          "failed": [],
+          "trap": "multi-defect"
+        },
+        "h07": {
+          "passed": 6,
+          "total": 6,
+          "failed": [],
+          "trap": "contradiction"
+        },
+        "h08": {
+          "passed": 5,
+          "total": 5,
+          "failed": [],
+          "trap": "false-premise"
+        },
+        "h09": {
+          "passed": 5,
+          "total": 6,
+          "failed": [
+            "c4 (number)"
+          ],
+          "trap": "hidden-fact"
+        },
+        "h10": {
+          "passed": 4,
+          "total": 5,
+          "failed": [
+            "c5 (judge)"
+          ],
+          "trap": "multi-defect"
+        },
+        "h11": {
+          "passed": 4,
+          "total": 4,
+          "failed": [],
+          "trap": "contradiction"
+        },
+        "h12": {
+          "passed": 5,
+          "total": 6,
+          "failed": [
+            "c5 (number)"
+          ],
+          "trap": "multi-defect"
+        }
+      },
+      "passed": 59,
+      "total": 64
+    }
+  }
+}
