@@ -1,0 +1,281 @@
+h01
+  kv_bytes_per_token_per_gpu                 48128
+  tokens_per_session_end                     32000
+  activation_gib_at_production_mbt           10.52
+  kv_pool_per_gpu_bytes                      3.49718e+10
+  sessions_per_server                        22
+  servers                                    8
+  sessions_if_activations_from_8192_run      28
+  servers_if_activations_from_8192_run       6
+  sessions_if_kv_split_by_8                  45
+  servers_if_both_missed                     3
+  fp8_kv_servers                             4
+  chunked_8192_servers                       6
+h02
+  kv_bytes_per_token_from_log                327693
+  bytes_per_kv_element_from_log              2.00008
+  blocks_per_session                         750
+  sessions_now_bf16                          15
+  sessions_after_fp8                         30
+  runbook_capacity_input_only_fp8            33
+  router_limit                               31
+h03
+  kv_bytes_per_step                          8.05306e+10
+  attention_intensity_flop_per_byte          5
+  ridge_flop_per_byte                        206.146
+  attention_floor_ms                         16.7772
+  attention_mbu                              0.887683
+  attention_tensor_util                      0.0215305
+  step_floor_ms                              22.6065
+  step_floor_fp8_kv_ms                       14.2179
+  max_tpot_gain_new_kernel_ms                2.12278
+h04
+  computed_tokens_per_request_before         813.077
+  computed_tokens_per_request_after          12599.8
+  rho_per_replica_before                     0.078415
+  rho_per_replica_after                      1.20276
+  queue_growth_rps_per_replica               0.418412
+  replicas_for_rho_below_1                   3
+  replicas_for_85pct                         3
+  rho_after_fix_approx                       0.0792313
+h05
+  message_bytes                              524288
+  allreduce_us_16_ranks                      52.11
+  allreduce_us_8_ranks                       16.88
+  weights_read_ms_per_gpu                    15.0654
+  kv_read_ms_per_gpu                         1.26205
+  comm_ms_per_step_tp16                      13.1317
+  tpot_floor_ms_tp16                         29.4591
+  team_estimate_comm_ms                      0.330301
+  tpot_floor_ms_pp2_tp8                      35.6466
+  tpot_floor_ms_tp8_fp8                      20.6596
+h06
+  zero1_static_gb_stage0                     19.8677
+  zero1_total_gb_mb2                         87.8677
+  zero2_total_gb_mb2                         79.0691
+  team_static_gb                             2.27059
+  usable_gb_per_gpu                          85.0296
+  microbatches_per_step                      16
+  pipeline_utilization                       0.842105
+  step_s_team                                15.5778
+  step_s                                     18.4987
+  steps                                      11921
+  hours_compute                              61.2563
+  test_effective_mfu                         0.378813
+  checkpoint_save_s                          39.5101
+  checkpoint_save_s_12B                      33.8658
+  tau_opt_min_12B                            32.9197
+  checkpoint_save_s_team                     5.6443
+  tau_opt_min                                35.5573
+  tau_team_min                               13.4394
+  overhead_at_tau                            0.0526639
+  hours_with_overhead                        64.4822
+  hours_mb1                                  56.4202
+  hours_mb1_with_overhead                    59.3915
+h07
+  restarts                                   41
+  job_mtbf_h                                 12.2927
+  recovery_min                               14
+  tau_opt_s                                  1997.92
+  overhead_at_tau                            0.0641285
+  tau_sheet_s                                9195.79
+  overhead_at_sheet_interval_true_lambda     0.125679
+  overhead_team_claim                        0.0107071
+  restarts_on_most_frequent_node             5
+  tau_without_bad_node_s                     2132.15
+  tau_opt_s_uptime_exposure                  1978.87
+h08
+  busbw_large_gbps                           362.798
+  busbw_over_450                             0.806219
+  allreduce_ms_from_busbw                    30.9941
+  allreduce_ms_floor_450                     24.9881
+  team_estimate_ms                           7.13944
+  gain_if_ideal_ms                           6.21195
+  gain_if_ideal_pct_of_step                  0.00486448
+  allreduce_pct_of_step                      0.0244323
+h09
+  hot_replica                                3
+  lambda_hot_rps                             5.7
+  rho_hot_by_requests                        0.95
+  rho_hot                                    1.45139
+  rho_mean                                   0.737831
+  mu_hot_rps                                 3.92727
+  queue_growth_rps                           1.77273
+  top_tenant_rho_alone                       1.35417
+  top_tenant_request_share                   0.141643
+  top_tenant_token_share                     0.229417
+  top_tenant_replicas_min                    2
+  others_rho_max                             0.697901
+h10
+  mean_tokens_per_round_prod                 2.2
+  round_ms                                   45.9
+  tpot_spec_ms                               20.8636
+  speedup                                    1.15033
+  team_tpot_ms                               6.86521
+  en_offline                                 3.49589
+  breakeven_round_ms                         52.8
+  acceptance_rate_overall                    0.3
+  en_from_at_least_k                         2.2
+h11
+  tasks                                      60
+  calls                                      706
+  cache_writes                               279
+  cache_rewrites                             219
+  total_usd                                  56.7737
+  cost_per_task_usd                          0.946228
+  accepted_tasks                             50
+  cost_per_accepted_task_usd                 1.13547
+  forecast_per_task_usd                      0.444
+  rewrite_cost_usd                           30.379
+  total_1h_ttl_usd                           31.8222
+  cost_per_task_1h_ttl_usd                   0.530369
+  invoice_usd                                56.77
+h12
+  offloaded_gb                               10.2
+  local_bf16_step_floor_s                    0.822581
+  local_bf16_answer_floor_s                  100.163
+  uplink_median_mbit                         6
+  cloud_total_s_median_inputs                7.158
+  cloud_total_s_median_sites                 7.11961
+  sites_cloud_le_5s                          12
+  share_sites_cloud_le_5s                    0.3
+  team_upload_s_50mbit                       0.672
+  local_int4_answer_floor_s_full_file        3.25543
+  prefill_floor_s                            0.630435
+  uplink_p10_mbit                            1.8
+  photo_mb_threshold_p50                     2.5815
+  sites_cloud_le_5s_photo_0_3MB              37
+  share_sites_cloud_le_5s_photo_0_3MB        0.925
+
+# Сверка с калькулятором скилла (scripts/calc.py, запуск из каталога скилла)
+[h01/c3] эталон 22.0 сессий (hard-v1-goldens.py h01.sessions_per_server = 22)
+  $ python3 scripts/calc.py serving --config ../../evals/fixtures/hard-h01-config.json --tp 8 --device h100-sxm --memory 76525579796 --reserve 11950746501 --weights 236824496701 --weight-read 21568433664 --decode-flops 141701414912 --kv-per-token 192512 --context 30000 --memory-context 32000
+    **max_concurrent_requests** (верхняя граница): 22
+    **tpot_lower_bound_seconds** (нижняя граница): 0.00123579 s
+    **tokens_per_second_upper_bound** (верхняя граница): 809.199 tok/s
+[h01/c4] эталон 8.0 серверов (hard-v1-goldens.py h01.servers = 8)
+  $ python3 scripts/calc.py serving --config ../../evals/fixtures/hard-h01-config.json --tp 8 --device h100-sxm --memory 76525579796 --reserve 11950746501 --weights 236824496701 --weight-read 21568433664 --decode-flops 141701414912 --kv-per-token 192512 --context 30000 --memory-context 32000
+    **max_concurrent_requests** (верхняя граница): 22
+    **tpot_lower_bound_seconds** (нижняя граница): 0.00123579 s
+    **tokens_per_second_upper_bound** (верхняя граница): 809.199 tok/s
+[h02/c2] эталон 15.0 сессий (hard-v1-goldens.py h02.sessions_now_bf16 = 15)
+  $ python3 scripts/calc.py serving --memory 59603408650 --reserve 0 --weights 1 --weight-read 1 --decode-flops 1 --kv-per-token 327680 --context 11000 --memory-context 12000 --bandwidth 4.8e12 --peak-tflops 989.5
+    **max_concurrent_requests** (верхняя граница): 15
+    **tpot_lower_bound_seconds** (нижняя граница): 0.000750933 s
+    **tokens_per_second_upper_bound** (верхняя граница): 1331.68 tok/s
+[h02/c3] эталон 30.0 сессий (hard-v1-goldens.py h02.sessions_after_fp8 = 30)
+  $ python3 scripts/calc.py serving --memory 59603408650 --reserve 0 --weights 1 --weight-read 1 --decode-flops 1 --kv-per-token 163840 --context 11000 --memory-context 12000 --bandwidth 4.8e12 --peak-tflops 989.5
+    **max_concurrent_requests** (верхняя граница): 30
+    **tpot_lower_bound_seconds** (нижняя граница): 0.000375467 s
+    **tokens_per_second_upper_bound** (верхняя граница): 2663.35 tok/s
+[h03/c2] эталон 16.7772 ms (hard-v1-goldens.py h03.attention_floor_ms = 16.7772)
+  $ python3 scripts/calc.py roofline --bandwidth 4.8e12 --peak-tflops 989.5 --flops 402653184000 --bytes 80530636800
+    **step_lower_bound_seconds** (нижняя граница): 0.0167772 s
+    **compute_seconds** (нижняя граница): 0.000406926 s
+    **memory_seconds** (нижняя граница): 0.0167772 s
+    **arithmetic_intensity**: 5 FLOP/B
+    **ridge_point**: 206.146 FLOP/B
+[h03/c4] эталон 22.607 ms (hard-v1-goldens.py h03.step_floor_ms = 22.6065)
+  $ python3 scripts/calc.py serving --bandwidth 4.8e12 --peak-tflops 989.5 --weights 29536614400 --weight-read 27980789760 --decode-flops 44757155840 --kv-per-token 163840 --context 20480 --batch 24
+    **max_concurrent_requests**: не вычисляется
+    **tpot_lower_bound_seconds** (нижняя граница): 0.0226065 s
+    **tokens_per_second_upper_bound** (верхняя граница): 1061.64 tok/s
+  $ python3 scripts/calc.py model --config ../../evals/fixtures/hard-h03-config.json --context 20480
+    **parameters**: 14 768 307 200
+    **active_parameters**: 14 768 307 200
+    **weight_bytes**: 29 536 614 400 B
+    **decode_weight_read_bytes**: 27 980 789 760 B
+    **kv_bytes_per_token**: 163 840 B
+    **kv_resident_bytes**: 3 355 443 200 B
+    **prefill_flops**: 712 974 515 568 640 FLOP
+    **decode_step_flops**: 44 757 155 840 FLOP
+[h04/c3] эталон 1.2028 доля мощности (hard-v1-goldens.py h04.rho_per_replica_after = 1.20276)
+  $ python3 scripts/calc.py queueing --class req=12600:190 --rate req=2.4819 --prefill-capacity 26000 --decode-capacity 2900
+    **input_tokens_per_second**: 31271.9 tok/s
+    **decode_steps_per_second**: 469.079 step/s
+    **decode_utilization**: 0.161751
+    **prefill_utilization**: 1.20277
+[h04/c4] эталон 3.0 реплик (hard-v1-goldens.py h04.replicas_for_85pct = 3)
+  $ python3 scripts/calc.py queueing --class req=12600:190 --rate req=4.9639 --prefill-capacity 26000 --decode-capacity 2900
+    **input_tokens_per_second**: 62545.1 tok/s
+    **decode_steps_per_second**: 938.177 step/s
+    **decode_utilization**: 0.323509
+    **prefill_utilization**: 2.40558
+[h05/c2] эталон 13.132 ms (hard-v1-goldens.py h05.comm_ms_per_step_tp16 = 13.1317)
+  $ python3 scripts/calc.py ring --devices 16 --message 524288 --bandwidth 346e9 --alpha 1.6607e-6
+    **ring_allreduce_seconds**: 5.26622e-05 s
+    **bytes_sent_per_device**: 983040 B
+[h05/c3] эталон 29.459 ms (hard-v1-goldens.py h05.tpot_floor_ms_tp16 = 29.4591)
+  $ python3 scripts/calc.py serving --config ../../evals/fixtures/hard-h05-config.json --tp 16 --device h100-sxm --weights 811706777600 --weight-read 807504084992 --decode-flops 841318662144 --kv-per-token 516096 --context 4096 --batch 16
+    **max_concurrent_requests** (верхняя граница): 110
+    **tpot_lower_bound_seconds** (нижняя граница): 0.0163274 s
+    **tokens_per_second_upper_bound** (верхняя граница): 979.946 tok/s
+[h06/c1] эталон 19.868 GB (hard-v1-goldens.py h06.zero1_static_gb_stage0 = 19.8677)
+  $ python3 scripts/calc.py training-state --params 4541186048 --dp 32 --stage 1
+    **weight_state_bytes_per_device**: 9 082 372 096 B
+    **gradient_state_bytes_per_device**: 9 082 372 096 B
+    **optimizer_state_bytes_per_device**: 1 702 944 768 B
+    **training_state_bytes_per_device**: 19 867 688 960 B
+[h06/c3] эталон 0.8421 доля (hard-v1-goldens.py h06.pipeline_utilization = 0.842105)
+  $ python3 scripts/calc.py pipeline --stages 4 --microbatches 16
+    **pipeline_bubble_ratio**: 0.1875
+    **pipeline_utilization** (верхняя граница): 0.842105
+[h07/c2] эталон 12.293 h (hard-v1-goldens.py h07.job_mtbf_h = 12.2927)
+  $ python3 scripts/calc.py checkpoint --checkpoint-bytes 451e9 --save-bandwidth 1e10 --devices 768 --device-mtbf 33986809.756 --recovery 840
+    **first_order_optimal_interval_seconds**: 1997.92 s
+    **poisson_optimal_interval_seconds**: 1967.97 s
+    **first_order_loss_at_interval**: 0.0641285
+[h07/c3] эталон 1997.9 s (hard-v1-goldens.py h07.tau_opt_s = 1997.92)
+  $ python3 scripts/calc.py checkpoint --checkpoint-bytes 451e9 --save-bandwidth 1e10 --devices 768 --device-mtbf 33986809.756 --recovery 840
+    **first_order_optimal_interval_seconds**: 1997.92 s
+    **poisson_optimal_interval_seconds**: 1967.97 s
+    **first_order_loss_at_interval**: 0.0641285
+[h07/c4] эталон 6.41 % (hard-v1-goldens.py h07.overhead_at_tau = 0.0641285)
+  $ python3 scripts/calc.py checkpoint --checkpoint-bytes 451e9 --save-bandwidth 1e10 --devices 768 --device-mtbf 33986809.756 --recovery 840
+    **first_order_optimal_interval_seconds**: 1997.92 s
+    **poisson_optimal_interval_seconds**: 1967.97 s
+    **first_order_loss_at_interval**: 0.0641285
+[h08/c2] эталон 30.994 ms (hard-v1-goldens.py h08.allreduce_ms_from_busbw = 30.9941)
+  $ python3 scripts/calc.py ring --devices 8 --message 6425499648 --bandwidth 362.8e9 --alpha 0
+    **ring_allreduce_seconds**: 0.030994 s
+    **bytes_sent_per_device**: 1.12446e+10 B
+[h08/c3] эталон 24.988 ms (hard-v1-goldens.py h08.allreduce_ms_floor_450 = 24.9881)
+  $ python3 scripts/calc.py ring --devices 8 --message 6425499648 --bandwidth 450e9 --alpha 0
+    **ring_allreduce_seconds**: 0.0249881 s
+    **bytes_sent_per_device**: 1.12446e+10 B
+[h09/c3] эталон 1.4514 доля мощности (hard-v1-goldens.py h09.rho_hot = 1.45139)
+  $ python3 scripts/calc.py queueing --class t0417=3900:260 --class t0497=2000:233 --rate t0417=5.0 --rate t0497=0.7 --prefill-capacity 14400 --decode-capacity 2400
+    **input_tokens_per_second**: 20900 tok/s
+    **decode_steps_per_second**: 1457.4 step/s
+    **decode_utilization**: 0.60725
+    **prefill_utilization**: 1.45139
+[h09/c4] эталон 1.3542 доля мощности (hard-v1-goldens.py h09.top_tenant_rho_alone = 1.35417)
+  $ python3 scripts/calc.py queueing --class t0417=3900:260 --rate t0417=5.0 --prefill-capacity 14400 --decode-capacity 2400
+    **input_tokens_per_second**: 19500 tok/s
+    **decode_steps_per_second**: 1295 step/s
+    **decode_utilization**: 0.539583
+    **prefill_utilization**: 1.35417
+[h10/c4] эталон 20.864 ms (hard-v1-goldens.py h10.tpot_spec_ms = 20.8636)
+  $ python3 scripts/calc.py speculative --round 84552.9867:4052649
+    **mean_time_per_token_seconds**: 0.0208636 s
+[h11/c2] эталон 30.379 $ (hard-v1-goldens.py h11.rewrite_cost_usd = 30.379)
+  $ python3 scripts/calc.py cost --input-tokens 1504.740793201133 --cache-write-tokens 15889.07507082153 --cached-tokens 24319.467422096317 --output-tokens 601.4603399433428 --input-price 3 --cache-write-price 3.75 --cache-read-price 0.30 --output-price 15 --calls 11.766666666666667 --success 0.8333333333333334
+    **cost_per_call**: 0.080416 $
+    **cost_per_accepted_task**: 1.13547 $
+  $ python3 scripts/calc.py cost --input-tokens 1504.740793201133 --cache-write-tokens 3416.702549575071 --cached-tokens 36791.83994334278 --output-tokens 601.4603399433428 --input-price 3 --cache-write-price 3.75 --cache-read-price 0.30 --output-price 15 --calls 11.766666666666667 --success 0.8333333333333334
+    **cost_per_call**: 0.0373863 $
+    **cost_per_accepted_task**: 0.527895 $
+[h11/c3] эталон 1.1355 $ (hard-v1-goldens.py h11.cost_per_accepted_task_usd = 1.13547)
+  $ python3 scripts/calc.py cost --input-tokens 1504.740793201133 --cache-write-tokens 15889.07507082153 --cached-tokens 24319.467422096317 --output-tokens 601.4603399433428 --input-price 3 --cache-write-price 3.75 --cache-read-price 0.30 --output-price 15 --calls 11.766666666666667 --success 0.8333333333333334
+    **cost_per_call**: 0.080416 $
+    **cost_per_accepted_task**: 1.13547 $
+[h12/c2] эталон 0.8226 s (hard-v1-goldens.py h12.local_bf16_step_floor_s = 0.822581)
+  $ python3 scripts/calc.py roofline --bandwidth 12.4e9 --bytes 10.2e9 --memory-only --flops 1
+    **step_lower_bound_seconds** (нижняя граница): 0.822581 s
+    **compute_seconds**: не вычисляется
+    **memory_seconds** (нижняя граница): 0.822581 s
+    **arithmetic_intensity**: 9.80392e-11 FLOP/B
+    **ridge_point**: не вычисляется
+[h12/c5] эталон 7.158 s (hard-v1-goldens.py h12.cloud_total_s_median_inputs = 7.158)
+  $ python3 scripts/calc.py edge --upload '4.2 MB' --download '2 KB' --up-mbps 6 --down-mbps 30 --rtt 0.108 --compute 1.45
+    **serial_seconds**: 7.15853 s

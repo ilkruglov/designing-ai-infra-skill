@@ -1,0 +1,11 @@
+# kubectl logs analyst-agent-trial-{1,2,3} | grep -E 'non-default args|Model loading|Memory profiling'
+# сервер gpu-c07, 8 x H100 SXM, 2026-12-09; строки ранга 0
+INFO 12-09 10:02:41 [cli_args.py:325] non-default args: {'model': '/models/qwen3-235b-a22b-instruct-2507-fp8', 'served_model_name': ['analyst-agent'], 'tensor_parallel_size': 8, 'max_model_len': 32768, 'gpu_memory_utilization': 0.9, 'max_num_batched_tokens': 4096}
+INFO 12-09 10:04:18 [gpu_model_runner.py:1801] Model loading took 27.57 GiB and 91.84 seconds
+INFO 12-09 10:04:40 [worker.py:295] Memory profiling takes 19.63 seconds. the current vLLM instance can use total_gpu_memory (79.19GiB) x gpu_memory_utilization (0.90) = 71.27GiB; model weights take 27.57GiB; non_torch_memory takes 0.61GiB; PyTorch activation peak memory takes 1.42GiB; the rest of the memory reserved for KV Cache is 41.67GiB.
+INFO 12-09 11:15:07 [cli_args.py:325] non-default args: {'model': '/models/qwen3-235b-a22b-instruct-2507-fp8', 'served_model_name': ['analyst-agent'], 'tensor_parallel_size': 8, 'max_model_len': 32768, 'gpu_memory_utilization': 0.9, 'max_num_batched_tokens': 8192}
+INFO 12-09 11:16:39 [gpu_model_runner.py:1801] Model loading took 27.57 GiB and 87.12 seconds
+INFO 12-09 11:17:02 [worker.py:295] Memory profiling takes 20.41 seconds. the current vLLM instance can use total_gpu_memory (79.19GiB) x gpu_memory_utilization (0.90) = 71.27GiB; model weights take 27.57GiB; non_torch_memory takes 0.61GiB; PyTorch activation peak memory takes 2.72GiB; the rest of the memory reserved for KV Cache is 40.37GiB.
+INFO 12-09 12:31:55 [cli_args.py:325] non-default args: {'model': '/models/qwen3-235b-a22b-instruct-2507-fp8', 'served_model_name': ['analyst-agent'], 'tensor_parallel_size': 8, 'max_model_len': 32768, 'gpu_memory_utilization': 0.9, 'max_num_batched_tokens': 16384}
+INFO 12-09 12:33:26 [gpu_model_runner.py:1801] Model loading took 27.57 GiB and 86.55 seconds
+INFO 12-09 12:33:50 [worker.py:295] Memory profiling takes 22.08 seconds. the current vLLM instance can use total_gpu_memory (79.19GiB) x gpu_memory_utilization (0.90) = 71.27GiB; model weights take 27.57GiB; non_torch_memory takes 0.61GiB; PyTorch activation peak memory takes 5.32GiB; the rest of the memory reserved for KV Cache is 37.77GiB.

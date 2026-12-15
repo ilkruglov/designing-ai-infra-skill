@@ -1,0 +1,4 @@
+window_start,arrivals_rps,completed_rps,gpu_busy_mean,ttft_p50_s,ttft_p95_s,client_timeouts
+11:00,35.31,33.53,0.68,0.76,44.6,427
+11:05,35.33,33.6,0.68,0.73,44.8,520
+11:10,34.97,33.17,0.68,0.86,44.6,540

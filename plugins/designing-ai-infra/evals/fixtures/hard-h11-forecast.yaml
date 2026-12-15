@@ -17,5 +17,5 @@ calculation:
   per_day: 26.64 $
 
 actual:
-  invoice_2026_12_09_usd: 56.77          # счёт провайдера за 9 декабря; выгрузка usage за этот день — hard-h11-usage.csv
+  invoice_2026_12_09_usd: 56.77          # счёт провайдера за 9 декабря; выгрузка usage за этот день — usage.csv
   tasks_2026_12_09: 60

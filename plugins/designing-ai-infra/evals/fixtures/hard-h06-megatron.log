@@ -25,8 +25,8 @@
 [2026-12-11 22:41:58]  > number of parameters on (tensor, pipeline) model parallel rank (0, 3): 4541194240
 [2026-12-11 22:42:31] [after model, optimizer, and learning rate scheduler are built] datetime: 2026-12-11 22:42:31
 [2026-12-11 22:44:04]  iteration       10/      40 | elapsed time per iteration (ms): 9262.8 | learning rate: 1.000E-05 | global batch size:    64 | lm loss: 1.912307E+00 | grad norm: 0.871 |
-[2026-12-11 22:44:04] [Rank 0] (after 10 iterations) memory (MB) | allocated: 30318.42 | max allocated: 58451.77 | reserved: 60212.00 | max reserved: 60212.00
+[2026-12-11 22:44:04] [Rank 0] (after 10 iterations) memory (MB) | allocated: 30318.42 | max allocated: 60358.69 | reserved: 62076.00 | max reserved: 62076.00
 [2026-12-11 22:45:37]  iteration       20/      40 | elapsed time per iteration (ms): 9247.1 | learning rate: 1.000E-05 | global batch size:    64 | lm loss: 1.887455E+00 | grad norm: 0.802 |
 [2026-12-11 22:47:09]  iteration       30/      40 | elapsed time per iteration (ms): 9251.6 | learning rate: 1.000E-05 | global batch size:    64 | lm loss: 1.871129E+00 | grad norm: 0.795 |
 [2026-12-11 22:48:42]  iteration       40/      40 | elapsed time per iteration (ms): 9248.9 | learning rate: 1.000E-05 | global batch size:    64 | lm loss: 1.862004E+00 | grad norm: 0.788 |
-[2026-12-11 22:48:43] peak activation memory per GPU, pipeline rank 0 (1F1B, micro batch 1): 29.5 GB
+[2026-12-11 22:48:43] peak activation memory per GPU, pipeline rank 0 (1F1B, micro batch 1): 31.5 GB

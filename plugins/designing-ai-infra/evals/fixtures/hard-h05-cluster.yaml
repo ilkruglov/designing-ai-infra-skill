@@ -12,7 +12,7 @@ servers:
 
 model:
   name: Llama-3.1-405B-Instruct
-  config: hard-h05-config.json
+  config: config.json
   weights: BF16
   note: в BF16 веса не помещаются в 8 x 80 GB одного сервера
 

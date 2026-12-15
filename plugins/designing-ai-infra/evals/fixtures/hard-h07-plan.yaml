@@ -19,7 +19,7 @@ checkpoint:
 reliability:
   source: паспорт поставщика серверов (HGX H100, ред. 2026-03)
   node_mtbf_hours: 25000
-  history: журнал инцидентов pretrain-30b-v1 за 21 день приложен (hard-h07-incidents.jsonl)
+  history: журнал инцидентов pretrain-30b-v1 за 21 день приложен (incidents.jsonl)
 
 team_calculation:
   job_mtbf_hours: "25000 / 96 = 260 h"

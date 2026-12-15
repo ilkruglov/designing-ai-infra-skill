@@ -3,7 +3,7 @@
 
 model:
   name: Qwen3-14B
-  config: hard-h03-config.json
+  config: config.json
   weights: BF16
   kv_cache_dtype: bfloat16
 

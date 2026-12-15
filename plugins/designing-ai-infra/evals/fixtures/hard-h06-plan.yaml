@@ -13,7 +13,7 @@ data:
 
 cluster:
   nodes: 64
-  gpus: 512                      # HGX H100 SXM 80 GB
+  gpus: 512                      # HGX H100 SXM 80 GB, torch.cuda.mem_get_info: 79.19 GiB на карту
   bf16_dense_peak_per_gpu: 989.4 TFLOP/s
   checkpoint_storage_write: 25 GB/s   # суммарно на кластер
   job_interruptions: в среднем одно прерывание задания на 512 GPU раз в 16 часов (журнал прошлых запусков)
@@ -32,9 +32,9 @@ memory_per_gpu:                  # расчёт команды
   model_state_formula: "16 B x N_gpu / DP"
   n_gpu: "N / (TP x PP) = 4.41e9"
   model_state: "16 x 4.41e9 / 32 = 2.2 GB"
-  activations_mb2: "59.0 GB"     # 2 x 29.5 GB, замер на тестовом запуске, см. hard-h06-megatron.log
+  activations_mb2: "63.0 GB"     # 2 x 31.5 GB, замер на тестовом запуске, см. megatron.log
   runtime_and_nccl_buffers: "5.0 GB"
-  total: "66.2 GB < 80 GB"
+  total: "70.2 GB < 80 GB"
 
 step_time:                       # расчёт команды
   flops_per_step: "6 x N x 1024 x 8192 = 3.551e18"

@@ -4,7 +4,7 @@
 service: contract-qa
 model:
   name: Llama-3.3-70B-Instruct-FP8-dynamic
-  config: hard-h02-config.json
+  config: config.json
   weights: FP8 (линейные слои), эмбеддинги и lm_head в BF16
 hardware: 1 x H200 SXM 141 GB на реплику
 replicas: 6
@@ -26,9 +26,10 @@ workload:
 
 capacity_plan:                     # расчёт при вводе в эксплуатацию на кластере A
   kv_bytes_per_token: 163840       # 80 слоёв x 8 KV-голов x 128 x 2 (K и V) x 1 B
-  kv_pool_per_replica: 55.5 GiB
-  max_concurrent_sessions: 30
-  router_limit_per_replica: 28     # запас 2 сессии
+  kv_per_session: "11000 x 163840 B = 1.80 GB"
+  kv_pool_per_replica: 55.5 GiB    # по журналу запуска на кластере A
+  max_concurrent_sessions: 33      # 55.5 GiB / 1.80 GB
+  router_limit_per_replica: 31     # запас 2 сессии
 
 migration_notes:
   - 2026-12-08 развёрнуты 6 реплик на кластере B (новые образы, новый чарт Helm)
