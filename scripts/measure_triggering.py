@@ -55,7 +55,8 @@ def triggered(query: str, root: Path, model: str | None) -> bool | None:
     except subprocess.TimeoutExpired:
         return None
 
-    for line in result.stdout.splitlines():
+    # Только по \n: splitlines() режет и по U+2028, U+2029, \x85 внутри строк JSON.
+    for line in result.stdout.split("\n"):
         try:
             event = json.loads(line)
         except json.JSONDecodeError:
