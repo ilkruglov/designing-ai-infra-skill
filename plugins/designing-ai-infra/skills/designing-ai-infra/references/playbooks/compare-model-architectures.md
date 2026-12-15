@@ -172,7 +172,7 @@ python3 scripts/calc.py serving --device h100-sxm --memory 68719476736 --weights
 
 ### 7. Пороги и выбор
 
-**Гейт.** Для каждой пары моделей назван член, который растёт при изменении условия (batch, контекст, длина ответа, число экспертов), и порог, где лидер меняется. Выбор делается по стоимости принятого ответа на одинаковой задаче при одинаковых требованиях к качеству и сроку; для долгосрочного обслуживания — с учётом стоимости жизненного цикла `Q* = ΔC_0/Δc`.
+**Гейт.** Для каждой пары моделей назван член, который растёт при изменении условия (batch, контекст, длина ответа, число экспертов), и порог, где лидер меняется. Выбор делается по стоимости принятого ответа на одинаковой задаче при одинаковых требованиях к качеству и сроку; для долгосрочного обслуживания — с учётом стоимости жизненного цикла `Q* = ΔC_0/Δc`. Равные параметры и разные FLOPs сравнены на целевом железе, а не только по FLOPs: при резерве матричной производительности и ограниченных Vector и HBM вариант с большей матричной работой и меньшим числом слоёв может быть быстрее (Xing 4 на Ascend 910C: 277,0B против 280,2B маршрутизируемых параметров, ≈ +32 % матричной работы экспертов на токен, 45 слоёв вместо 60, TPOT 0,90 от базовой; `references/source-book/chapter4.md:794`).
 
 **Чем закрыть.** Ручной расчёт по шагам 4–6 и таблицам главы 2 (`references/chapters/ch02-model-architecture.md`): у Qwen3.6 фиксированная часть 61,875 MiB и рост 20 KiB на токен (`H*` = 3168), у Kimi K3 в компактном MLA — ≈ 433,4 MiB и 27 KiB (≈ 16,4K). Стоимость ответа — `references/playbooks/plan-resource-pool.md` (API) или шаг 9 `references/playbooks/size-inference.md` (свой сервис).
 
@@ -212,3 +212,4 @@ python3 scripts/calc.py serving --device h100-sxm --memory 68719476736 --weights
 - MoE, форма сети, MTP: `references/source-book/chapter2.md:526`, `references/source-book/chapter2.md:542`, `references/source-book/chapter2.md:593`, `references/source-book/chapter2.md:621`.
 - Сравнение моделей, ёмкость, одинаковые токены против одинакового текста, заблуждения: `references/source-book/chapter2.md:643`, `references/source-book/chapter2.md:805`, `references/source-book/chapter2.md:861`, `references/source-book/chapter2.md:903`.
 - Стоимость жизненного цикла: `references/chapters/ch03-workloads.md`; `references/source-book/chapter3.md:667`.
+- Глубина против ширины на Ascend 910C (пример Xing 4): `references/chapters/ch04-accelerators.md`; `references/source-book/chapter4.md:794`.

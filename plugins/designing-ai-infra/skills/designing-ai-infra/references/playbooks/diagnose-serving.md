@@ -113,7 +113,7 @@ python3 scripts/calc.py roofline --peak-tflops 503.8 --bandwidth 1.792e12 --flop
 
 ### 6. Одна гипотеза — одно изменённое условие
 
-**Гейт.** Исправление предлагается только после эксперимента, который меняет одно условие и подтверждает механизм. Сравнение — чередующимися парами запусков и медианой парной разницы, а не разностью медиан двух серий. Если конкурируют две гипотезы, сначала ставится эксперимент, различающий их.
+**Гейт.** Исправление предлагается только после эксперимента, который меняет одно условие и подтверждает механизм. Сравнение — чередующимися парами запусков и медианой парной разницы, а не разностью медиан двух серий. Если конкурируют две гипотезы, сначала ставится эксперимент, различающий их. Если сравнивается выход, а не только время, состав пакета сам может изменить ответ: тот же запрос прогоняют отдельно и в пакете и сравнивают побитово — так численная ошибка отличается от ошибки планирования; без инвариантности к пакету результаты могут различаться (`references/source-book/chapter8.md:229`).
 
 **Чем закрыть.** Измерение. Пример главы 5: 11 пар чередующихся запросов, медианы ≈ 817 и 815 ms, медиана парной разницы ≈ 1,3 ms, 9 пар быстрее, 2 медленнее (`references/chapters/ch05-operators-runtime.md`). Перекрытие коммуникации и вычислений измеряется одновременным запуском, а не вычитанием раздельных измерений.
 
@@ -150,7 +150,7 @@ python3 scripts/calc.py roofline --peak-tflops 503.8 --bandwidth 1.792e12 --flop
 ## Источники
 
 - Порядок разбора разрыва и две причины: `references/chapters/ch01-ai-infra-basics.md`; `references/source-book/chapter1.md:333`, `references/source-book/chapter1.md:365`.
-- Калибровка MBU/MFU, эффективная пропускная способность, непрерывная пакетная обработка, выгрузка: `references/chapters/ch08-inference-optimization.md`; `references/source-book/chapter8.md:165`, `references/source-book/chapter8.md:447`, `references/source-book/chapter8.md:643`, `references/source-book/chapter8.md:669`.
+- Калибровка MBU/MFU, эффективная пропускная способность, непрерывная пакетная обработка, выгрузка, инвариантность к пакету: `references/chapters/ch08-inference-optimization.md`; `references/source-book/chapter8.md:165`, `references/source-book/chapter8.md:229`, `references/source-book/chapter8.md:447`, `references/source-book/chapter8.md:643`, `references/source-book/chapter8.md:669`.
 - Почему прогноз расходится с измерением: `references/chapters/ch04-accelerators.md`; `references/source-book/chapter4.md:1078`.
 - Три вида времени, хост как узкое место, CUDA Graph, Амдал на запросе: `references/chapters/ch05-operators-runtime.md`; `references/source-book/chapter5.md:98`, `references/source-book/chapter5.md:796`, `references/source-book/chapter5.md:820`, `references/source-book/chapter5.md:974`.
 - Очередь при достаточной средней мощности и заполненный пул KV: `references/chapters/ch03-workloads.md`; `references/source-book/chapter3.md:75`.
