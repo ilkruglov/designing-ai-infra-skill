@@ -266,7 +266,7 @@ GPU·часы только на итерации (без резерва 5 дне
 
 - Порядок плана и гейты: `references/playbooks/plan-training.md`.
 - Работа, срок и критический batch: `references/source-book/chapter10.md:21`; состояние и форматы: `references/source-book/chapter10.md:59`; нижняя граница и MFU: `references/source-book/chapter10.md:116`.
-- Шардирование против повторного вычисления: `references/source-book/chapter10.md:281`; период checkpoint: `references/source-book/chapter10.md:559`.
-- Срок завершения 32 против 48 карт: `references/source-book/chapter10.md:771`; бюджет шага и общая сетевая карта: `references/source-book/chapter10.md:804`.
-- Отстающие (+5,8 s при 48 картах и σ = 5 %): `references/source-book/chapter10.md:606`; 30 % эффективности — шаг 70,2 s: `references/source-book/chapter10.md:820`; предел слабого масштабирования 1,64: `references/source-book/chapter10.md:860`.
+- Шардирование против повторного вычисления: `references/source-book/chapter10.md:281`; период checkpoint: `references/source-book/chapter10.md:577`.
+- Срок завершения 32 против 48 карт: `references/source-book/chapter10.md:807`; бюджет шага и общая сетевая карта: `references/source-book/chapter10.md:840`.
+- Отстающие (+5,8 s при 48 картах и σ = 5 %): `references/source-book/chapter10.md:624`; 30 % эффективности — шаг 70,2 s: `references/source-book/chapter10.md:856`; предел слабого масштабирования 1,64: `references/source-book/chapter10.md:896`.
 - 6ND против поэлементного расчёта: `references/source-book/chapter3.md:442`.

@@ -5,7 +5,7 @@ from infra_calc import queueing
 
 ANCHORS = (
     "references/source-book/chapter3.md:75",
-    "references/source-book/chapter8.md:598",
+    "references/source-book/chapter8.md:625",
     "references/source-book/chapter11.md:62",
 )
 CLASSES = {"long_input": (8192, 256), "long_output": (1024, 2048)}

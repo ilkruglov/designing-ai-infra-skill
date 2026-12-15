@@ -12,7 +12,7 @@
 
 **Пик нужной точности** — пиковая матричная производительность задана для точности входа (BF16, FP8, FP4), точности накопления (FP32 или FP16) и вида вычислений (плотные или со структурной разреженностью). Пик FP8 нельзя подставлять в задачу BF16, разреженный — в плотную. В калькуляторе — `--precision`, `--accumulator`, `--sparsity`. `references/chapters/ch01-ai-infra-basics.md`, `references/source-book/chapter1.md:160`.
 
-**BF16, FP16, FP8, FP4, int8** — форматы чисел: 2, 2, 1 и 0,5 байта на значение (int8 — 1 байт). BF16 имеет диапазон FP32 и короткую мантиссу, FP16 требует масштабирования функции потерь при обучении, FP8 — блочного масштабирования. Квантованные веса занимают больше, чем произведение числа параметров на байты формата: добавляются scale и части в высокой точности. `references/chapters/ch10-training-systems.md`, `references/source-book/chapter10.md:59`, `references/source-book/chapter4.md:337`, `references/source-book/chapter8.md:386`.
+**BF16, FP16, FP8, FP4, int8** — форматы чисел: 2, 2, 1 и 0,5 байта на значение (int8 — 1 байт). BF16 имеет диапазон FP32 и короткую мантиссу, FP16 требует масштабирования функции потерь при обучении, FP8 — блочного масштабирования. Квантованные веса занимают больше, чем произведение числа параметров на байты формата: добавляются scale и части в высокой точности. `references/chapters/ch10-training-systems.md`, `references/source-book/chapter10.md:59`, `references/source-book/chapter4.md:337`, `references/source-book/chapter8.md:401`.
 
 ## Модель времени и метрики
 
@@ -24,9 +24,9 @@
 
 **Арифметическая интенсивность** — FLOP на прочитанный байт, `I = F/R`. Если I меньше `Π/β`, дольше чтение; если больше — вычисления. `calc.py roofline` печатает `arithmetic_intensity`. `references/source-book/chapter1.md:271`.
 
-**Roofline** — модель «линия крыши»: достижимая производительность `≤ min(P, R·I)` (обозначения главы 4: P — пик, R — пропускная способность памяти, I — FLOP на байт; в главе 1 те же величины — Π и β); наклонная часть — предел памяти, горизонтальная — предел матричного блока. `references/chapters/ch04-accelerators.md`, `references/source-book/chapter4.md:971`.
+**Roofline** — модель «линия крыши»: достижимая производительность `≤ min(P, R·I)` (обозначения главы 4: P — пик, R — пропускная способность памяти, I — FLOP на байт; в главе 1 те же величины — Π и β); наклонная часть — предел памяти, горизонтальная — предел матричного блока. `references/chapters/ch04-accelerators.md`, `references/source-book/chapter4.md:996`.
 
-**Ridge point (точка пересечения)** — интенсивность `I* = P/R` (в обозначениях главы 1 — `Π/β`), где пересекаются две линии Roofline; выше неё узкое место — вычисления. Калькулятор печатает `ridge_point` в FLOP/B; в книге и конспектах это «точка пересечения». `references/source-book/chapter4.md:971`.
+**Ridge point (точка пересечения)** — интенсивность `I* = P/R` (в обозначениях главы 1 — `Π/β`), где пересекаются две линии Roofline; выше неё узкое место — вычисления. Калькулятор печатает `ridge_point` в FLOP/B; в книге и конспектах это «точка пересечения». `references/source-book/chapter4.md:996`.
 
 **B\* (точка перехода по batch)** — размер batch, при котором время вычислений догоняет время чтения весов: `B* = b_W·Π/(2β)`, для H100 и 1 байта на параметр ≈ 147,7. Не учитывает KV: с длинным контекстом чтение KV догоняет веса раньше (`b_KV`). Оба порога с KV — `calc.py batch-threshold`. `references/chapters/ch01-ai-infra-basics.md`, `references/chapters/ch08-inference-optimization.md`, `references/source-book/chapter1.md:271`, `references/source-book/chapter8.md:104`.
 
@@ -40,13 +40,13 @@
 
 **SLO** — целевые пределы сервиса для TTFT, ITL и полного времени. `references/chapters/ch08-inference-optimization.md`, `references/source-book/chapter8.md:82`.
 
-**Эффективная пропускная способность (goodput)** — число правильных результатов, завершённых в срок, в единицу времени; не то же, что пропускная способность завершения. `references/chapters/ch08-inference-optimization.md`, `references/source-book/chapter8.md:616`.
+**Эффективная пропускная способность (goodput)** — число правильных результатов, завершённых в срок, в единицу времени; не то же, что пропускная способность завершения. `references/chapters/ch08-inference-optimization.md`, `references/source-book/chapter8.md:643`.
 
 **Площадь состояния** — ёмкость, умноженная на время её занятости, `A_M = ∫ M(t) dt`: 1 GiB на 10 s — 10 GiB·s. Ожидание инструмента тоже занимает ёмкость. `references/chapters/ch03-workloads.md`, `references/source-book/chapter3.md:29`.
 
 **Закон Амдала** — ускорение доли f времени в s раз даёт `1/((1 − f) + f/s)`, не больше `1/(1 − f)`. `references/chapters/ch01-ai-infra-basics.md`, `references/source-book/chapter1.md:109`, `references/source-book/chapter5.md:934`.
 
-**Закон Литтла** — среднее число в системе равно интенсивности поступления, умноженной на время пребывания: `L = λ·W`. Применяется к запросам, транзакциям памяти в полёте и слотам сетевых запросов. `calc.py queueing`. `references/chapters/ch08-inference-optimization.md`, `references/source-book/chapter8.md:598`, `references/source-book/chapter4.md:443`.
+**Закон Литтла** — среднее число в системе равно интенсивности поступления, умноженной на время пребывания: `L = λ·W`. Применяется к запросам, транзакциям памяти в полёте и слотам сетевых запросов. `calc.py queueing`. `references/chapters/ch08-inference-optimization.md`, `references/source-book/chapter8.md:625`, `references/source-book/chapter4.md:443`.
 
 ## Модель и её состояние
 
@@ -86,17 +86,17 @@
 
 **Бюджет токенов** — предел новых токенов за раунд планировщика; выбирается от допустимого ITL. `references/source-book/chapter8.md:218`.
 
-**Страничное распределение KV (paged KV, PagedAttention)** — логические блоки позиций, физические блоки памяти и таблица блоков на запрос; потери — только в последнем блоке. Управляет размещением состояния, а не вычислением внимания. `references/chapters/ch08-inference-optimization.md`, `references/source-book/chapter8.md:232`.
+**Страничное распределение KV (paged KV, PagedAttention)** — логические блоки позиций, физические блоки памяти и таблица блоков на запрос; потери — только в последнем блоке. Управляет размещением состояния, а не вычислением внимания. `references/chapters/ch08-inference-optimization.md`, `references/source-book/chapter8.md:240`.
 
-**Копирование при записи (copy-on-write)** — общий блок KV копируется только тогда, когда ветвь начинает писать в него своё. Освободить блок можно, когда на него нет ссылок и уже отправленные операции ускорителя к нему не обращаются. `references/source-book/chapter8.md:268`.
+**Копирование при записи (copy-on-write)** — общий блок KV копируется только тогда, когда ветвь начинает писать в него своё. Освободить блок можно, когда на него нет ссылок и уже отправленные операции ускорителя к нему не обращаются. `references/source-book/chapter8.md:276`.
 
-**Повторное использование префикса (кэш префикса)** — KV общего префикса переживает запрос; при полном совпадении префикса, модели, позиционного кодирования и адаптера prefill продолжается с конца префикса. `references/chapters/ch08-inference-optimization.md`, `references/chapters/ch11-resource-scheduling.md`, `references/source-book/chapter8.md:310`, `references/source-book/chapter11.md:488`.
+**Повторное использование префикса (кэш префикса)** — KV общего префикса переживает запрос; при полном совпадении префикса, модели, позиционного кодирования и адаптера prefill продолжается с конца префикса. `references/chapters/ch08-inference-optimization.md`, `references/chapters/ch11-resource-scheduling.md`, `references/source-book/chapter8.md:318`, `references/source-book/chapter11.md:488`.
 
-**Вытеснение** — освобождение KV запроса при нехватке памяти ценой повторного вычисления позже. `references/source-book/chapter8.md:268`, `references/source-book/chapter8.md:354`.
+**Вытеснение** — освобождение KV запроса при нехватке памяти ценой повторного вычисления позже. `references/source-book/chapter8.md:276`, `references/source-book/chapter8.md:369`.
 
-**Сжатие и выгрузка** — квантование весов и KV уменьшает ёмкость и чтение, но добавляет время преобразования; выгрузка держит веса или KV в более медленной памяти и переносит по требованию. `references/chapters/ch08-inference-optimization.md`, `references/source-book/chapter8.md:398`, `references/source-book/chapter8.md:432`.
+**Сжатие и выгрузка** — квантование весов и KV уменьшает ёмкость и чтение, но добавляет время преобразования; выгрузка держит веса или KV в более медленной памяти и переносит по требованию. `references/chapters/ch08-inference-optimization.md`, `references/source-book/chapter8.md:413`, `references/source-book/chapter8.md:447`.
 
-**Спекулятивное декодирование** — черновик из нескольких токенов для одного запроса проверяется целевой моделью за одно вычисление; при правильном принятии распределение выхода не меняется. Выигрыш есть, пока время раунда меньше `E[N] × T_plain`, где `E[N]` — ожидаемое число токенов за раунд. `calc.py speculative`. `references/chapters/ch08-inference-optimization.md`, `references/source-book/chapter8.md:504`, `references/source-book/chapter8.md:536`.
+**Спекулятивное декодирование** — черновик из нескольких токенов для одного запроса проверяется целевой моделью за одно вычисление; при правильном принятии распределение выхода не меняется. Выигрыш есть, пока время раунда меньше `E[N] × T_plain`, где `E[N]` — ожидаемое число токенов за раунд. `calc.py speculative`. `references/chapters/ch08-inference-optimization.md`, `references/source-book/chapter8.md:519`, `references/source-book/chapter8.md:551`.
 
 **LoRA** — поправка весов как произведение двух малых матриц над общими базовыми весами; каждый адаптер занимает свою ёмкость. `references/source-book/chapter8.md:104`.
 
@@ -110,7 +110,7 @@
 
 **Dispatch и combine** — два обмена All-to-All при EP: отправка входа токена к картам выбранных экспертов и возврат результатов со взвешенным сложением. `references/source-book/chapter6.md:329`.
 
-**Micro-batch** — часть batch, которую конвейер обрабатывает как независимую единицу; утилизация конвейера `b/(q + b − 1)`. `references/source-book/chapter6.md:300`, `references/source-book/chapter10.md:307`.
+**Micro-batch** — часть batch, которую конвейер обрабатывает как независимую единицу; утилизация конвейера `b/(q + b − 1)`. `references/source-book/chapter6.md:300`, `references/source-book/chapter10.md:309`.
 
 **PD-разделение (разделение PD, Prefill–Decode)** — prefill и decode выполняются на разных ресурсах со своими очередями и batch; KV передаётся от P к D один раз. В однородном кластере, по автору, GPU-секунды на запрос не меняются и пропускная способность не растёт; выгода — изоляция очередей и стабильный ITL. Русское издание ограничивает вывод условиями примера: при другом batch или параллелизме этапов GPU-секунды оцениваются заново, goodput при SLO — отдельно от throughput. `references/chapters/ch09-distributed-inference.md`, `references/source-book/chapter9.md:3`, `references/source-book/chapter9.md:90`, `references/source-book/chapter9.md:154`.
 
@@ -118,7 +118,7 @@
 
 **Реплика и общий KV** — полная копия модели и её состояния, принимающая запросы независимо; общий KV позволяет другим экземплярам использовать оставленное состояние. `references/source-book/chapter9.md:63`.
 
-**Маршрутизация с учётом кэша** — выбор экземпляра с учётом того, где уже лежит KV префикса и какая там очередь: `T_first = max(Q, R) + C` (очередь, получение префикса, вычисление); экземпляр с кэшем, но длинной очередью, может проиграть. `references/chapters/ch09-distributed-inference.md`, `references/source-book/chapter9.md:611`.
+**Маршрутизация с учётом кэша** — выбор экземпляра с учётом того, где уже лежит KV префикса и какая там очередь: `T_first = max(Q, R) + C` (очередь, получение префикса, вычисление); экземпляр с кэшем, но длинной очередью, может проиграть. `references/chapters/ch09-distributed-inference.md`, `references/source-book/chapter9.md:623`.
 
 ## Коммуникации, суперузлы и сеть
 
@@ -172,19 +172,19 @@
 
 **Повторное вычисление и выгрузка** — пересчёт активаций в обратном проходе вместо хранения; перенос состояния между GPU и CPU. `references/source-book/chapter10.md:211`, `references/source-book/chapter10.md:243`.
 
-**Fill–drain и 1F1B** — расписания конвейера: сначала все прямые проходы, потом все обратные; после прогрева — чередование одного прямого и одного обратного, активации ранних micro-batch освобождаются раньше. Пузырь у них одинаковый, различается резидентность активаций. `references/chapters/ch10-training-systems.md`, `references/source-book/chapter10.md:328`.
+**Fill–drain и 1F1B** — расписания конвейера: сначала все прямые проходы, потом все обратные; после прогрева — чередование одного прямого и одного обратного, активации ранних micro-batch освобождаются раньше. Пузырь у них одинаковый, различается резидентность активаций. `references/chapters/ch10-training-systems.md`, `references/source-book/chapter10.md:330`.
 
-**Пузырь конвейера** — простой этапов при заполнении и опустошении конвейера; доля и время — `calc.py pipeline`. `references/source-book/chapter6.md:300`, `references/source-book/chapter10.md:328`.
+**Пузырь конвейера** — простой этапов при заполнении и опустошении конвейера; доля и время — `calc.py pipeline`. `references/source-book/chapter6.md:300`, `references/source-book/chapter10.md:330`.
 
-**Checkpoint** — сохранённое состояние, достаточное для продолжения обучения: веса, оба момента, номер шага, состояние learning rate, случайное состояние, состав следующего batch и ещё не упакованные токены. Асинхронный снимок пригоден для восстановления только после записи и фиксации. `references/chapters/ch10-training-systems.md`, `references/source-book/chapter10.md:513`, `references/source-book/chapter10.md:533`.
+**Checkpoint** — сохранённое состояние, достаточное для продолжения обучения: веса, оба момента, номер шага, состояние learning rate, случайное состояние, состав следующего batch и ещё не упакованные токены. Асинхронный снимок пригоден для восстановления только после записи и фиксации. `references/chapters/ch10-training-systems.md`, `references/source-book/chapter10.md:531`, `references/source-book/chapter10.md:551`.
 
-**Период checkpoint** — интервал τ, минимизирующий долю потерь `c/τ + λτ/2 + λr`; оптимум первого порядка `τ* = √(2c/λ)`. `calc.py checkpoint`. `references/source-book/chapter10.md:559`.
+**Период checkpoint** — интервал τ, минимизирующий долю потерь `c/τ + λτ/2 + λr`; оптимум первого порядка `τ* = √(2c/λ)`. `calc.py checkpoint`. `references/source-book/chapter10.md:577`.
 
-**Отстающий узел** — медленный участник синхронного шага; шаг определяется максимумом, а не средним. `references/source-book/chapter10.md:606`.
+**Отстающий узел** — медленный участник синхронного шага; шаг определяется максимумом, а не средним. `references/source-book/chapter10.md:624`.
 
-**Критический batch (критический размер батча)** — размер batch, после которого добавление примеров лишь незначительно сокращает число шагов до того же значения функции потерь, а вычисления на шаг растут пропорционально; оценивается через масштаб шума градиента. Поэтому выше него добавленные карты при пропорциональном росте batch почти не сокращают срок. `references/chapters/ch10-training-systems.md`, `references/source-book/chapter10.md:21`, `references/source-book/chapter10.md:860`.
+**Критический batch (критический размер батча)** — размер batch, после которого добавление примеров лишь незначительно сокращает число шагов до того же значения функции потерь, а вычисления на шаг растут пропорционально; оценивается через масштаб шума градиента. Поэтому выше него добавленные карты при пропорциональном росте batch почти не сокращают срок. `references/chapters/ch10-training-systems.md`, `references/source-book/chapter10.md:21`, `references/source-book/chapter10.md:896`.
 
-**Rollout** — генерация траекторий в RL, за которой идут проверка средой, вознаграждение и обновление стратегии; единица работы — пригодный для обучения образец. `references/chapters/ch03-workloads.md`, `references/chapters/ch10-training-systems.md`, `references/source-book/chapter3.md:476`, `references/source-book/chapter10.md:635`.
+**Rollout** — генерация траекторий в RL, за которой идут проверка средой, вознаграждение и обновление стратегии; единица работы — пригодный для обучения образец. `references/chapters/ch03-workloads.md`, `references/chapters/ch10-training-systems.md`, `references/source-book/chapter3.md:476`, `references/source-book/chapter10.md:671`.
 
 ## Среды, стоимость, устройство и облако
 

@@ -3,19 +3,19 @@ import unittest
 
 from infra_calc import speculative
 
-ANCHORS = ("references/source-book/chapter8.md:536",)
+ANCHORS = ("references/source-book/chapter8.md:551",)
 
 
 class SpeculativeTest(unittest.TestCase):
     def test_expected_tokens(self) -> None:
-        # chapter8.md:552: «Для черновика AAAA значение $a=1/4$, а среднее число
+        # chapter8.md:567: «Для черновика AAAA значение $a=1/4$, а среднее число
         # выходных токенов за раунд составляет около 1,33. Для BBBB значение $a=3/4$,
         # а среднее число выходных токенов — около 3,05.»
         self.assertEqual(round(speculative.expected_tokens_per_round(0.25, 4), 2), 1.33)
         self.assertEqual(round(speculative.expected_tokens_per_round(0.75, 4), 2), 3.05)
 
     def test_mean_time_is_weighted_by_tokens(self) -> None:
-        # chapter8.md:544: «два раунда длительностью по 1,5 мс выводят соответственно
+        # chapter8.md:559: «два раунда длительностью по 1,5 мс выводят соответственно
         # 1 и 5 токенов. Суммарно получаются 3 мс и 6 токенов, то есть в среднем
         # 0,5 мс на токен.» Равновесное среднее по раундам дало бы 0,9 мс.
         self.assertEqual(
@@ -23,7 +23,7 @@ class SpeculativeTest(unittest.TestCase):
         )
 
     def test_breakeven_leaves_draft_budget(self) -> None:
-        # chapter8.md:554: «После вычета 26,26 мс, необходимых для проверки, на запрос
+        # chapter8.md:569: «После вычета 26,26 мс, необходимых для проверки, на запрос
         # черновика остаётся около 8,7 мс для AAAA и около 53,9 мс для BBBB.»
         # E[N] берётся точным (1.33203125 и 3.05078125), а не округлённым.
         verify = 26.26e-3

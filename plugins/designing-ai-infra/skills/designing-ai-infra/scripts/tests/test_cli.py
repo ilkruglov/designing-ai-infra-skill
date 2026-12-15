@@ -28,13 +28,13 @@ ANCHORS = (
     "references/source-book/chapter6.md:490",
     "references/source-book/chapter6.md:722",
     "references/source-book/chapter8.md:52",
-    "references/source-book/chapter8.md:268",
-    "references/source-book/chapter8.md:536",
-    "references/source-book/chapter8.md:598",
+    "references/source-book/chapter8.md:276",
+    "references/source-book/chapter8.md:551",
+    "references/source-book/chapter8.md:625",
     "references/source-book/chapter10.md:151",
-    "references/source-book/chapter10.md:328",
-    "references/source-book/chapter10.md:559",
-    "references/source-book/chapter10.md:606",
+    "references/source-book/chapter10.md:330",
+    "references/source-book/chapter10.md:577",
+    "references/source-book/chapter10.md:624",
     "references/source-book/chapter11.md:62",
     "references/source-book/chapter11.md:515",
     "references/source-book/chapter2.md:236",
@@ -386,7 +386,7 @@ class OtherCommandsTest(unittest.TestCase):
         )
         # checkpoint-interval-book.json: first_order_optimal_useful_interval_seconds,
         # poisson_optimal_useful_interval_seconds, first_order_loss_at_60;
-        # chapter10.md:576: «около 965 s»
+        # chapter10.md:594: «около 965 s»
         self.assertAlmostEqual(
             v["first_order_optimal_interval_seconds"]["value"],
             AUTHOR["first_order_optimal_useful_interval_seconds"],
@@ -418,7 +418,7 @@ class OtherCommandsTest(unittest.TestCase):
         self.assertIn("--save-bandwidth", message)
 
     def test_pipeline_utilization(self) -> None:
-        # chapter10.md:342: «При $p=4,m=8$ получаем $u=8/11\approx72.7\%$.»
+        # chapter10.md:344: «При $p=4,m=8$ получаем $u=8/11\approx72.7\%$.»
         v = values(
             "checkpoint",
             "--checkpoint-bytes",
@@ -437,7 +437,7 @@ class OtherCommandsTest(unittest.TestCase):
         self.assertEqual(round(v["pipeline_utilization"]["value"] * 100, 1), 72.7)
 
     def test_speculative(self) -> None:
-        # chapter8.md:552: «Для черновика AAAA значение $a=1/4$, а среднее число
+        # chapter8.md:567: «Для черновика AAAA значение $a=1/4$, а среднее число
         # выходных токенов за раунд составляет около 1,33»; раунд проверки 26,26 мс
         v = values(
             "speculative",
@@ -449,7 +449,7 @@ class OtherCommandsTest(unittest.TestCase):
             "26.26e-3",
         )
         self.assertEqual(round(v["expected_tokens_per_round"]["value"], 2), 1.33)
-        # chapter8.md:554: «на запрос черновика остаётся около 8,7 мс для AAAA»
+        # chapter8.md:569: «на запрос черновика остаётся около 8,7 мс для AAAA»
         budget = v["breakeven_round_seconds"]["value"] - 26.26e-3
         self.assertEqual(round(budget * 1e3, 1), 8.7)
 
@@ -606,8 +606,8 @@ class ResultTest(unittest.TestCase):
 
 class PipelineCommandTest(unittest.TestCase):
     def test_book_bubble_without_checkpoint_arguments(self) -> None:
-        # chapter10.md:342: «При $p=4,m=8$ получаем $u=8/11\\approx72.7\\%$.»;
-        # chapter10.md:412: доля пузырей 1F1B при восьми micro-batch — 37.5%
+        # chapter10.md:344: «При $p=4,m=8$ получаем $u=8/11\\approx72.7\\%$.»;
+        # chapter10.md:414: доля пузырей 1F1B при восьми micro-batch — 37.5%
         v = values("pipeline", "--stages", "4", "--microbatches", "8")
         self.assertEqual(round(v["pipeline_utilization"]["value"] * 100, 1), 72.7)
         self.assertEqual(v["pipeline_utilization"]["bound"], "upper")
@@ -692,7 +692,7 @@ class CheckpointCommonShockTest(unittest.TestCase):
     )  # fmt: skip
 
     def test_loss_spike_book(self) -> None:
-        # chapter10.md:629: всплеск раз в семь дней: оптимум «примерно с 4 458 s до
+        # chapter10.md:665: всплеск раз в семь дней: оптимум «примерно с 4 458 s до
         # 3 150 s», при 1800 s потери «с 1,08% примерно до 1,25%»
         v = values(*self.BASE, "--interval", "1800", "--common-job-mtbf", "604800")
         self.assertEqual(
@@ -703,7 +703,7 @@ class CheckpointCommonShockTest(unittest.TestCase):
         )
         self.assertEqual(
             v["first_order_loss_at_interval"]["anchor"],
-            "references/source-book/chapter10.md:606",
+            "references/source-book/chapter10.md:624",
         )
         self.assertEqual(
             v["first_order_loss_at_interval"]["inputs"]["common_job_mtbf"], 604800
@@ -806,7 +806,7 @@ class BatchThresholdCommandTest(unittest.TestCase):
 
 class SpeculativeRoundsCommandTest(unittest.TestCase):
     def test_mean_time_per_token_book(self) -> None:
-        # chapter8.md:544: «два раунда длительностью по 1,5 мс выводят соответственно 1 и
+        # chapter8.md:559: «два раунда длительностью по 1,5 мс выводят соответственно 1 и
         # 5 токенов. Суммарно получаются 3 мс и 6 токенов, то есть в среднем 0,5 мс на токен»
         v = values("speculative", "--round", "0.0015:1", "--round", "0.0015:5")
         self.assertAlmostEqual(v["mean_time_per_token_seconds"]["value"], 0.5e-3)
@@ -1027,7 +1027,7 @@ class ServingSplitTest(unittest.TestCase):
     )  # fmt: skip
 
     def test_shared_prefix_book(self) -> None:
-        # chapter8.md:292-298: общий префикс 6144 токена (864 MiB) хранится один раз,
+        # chapter8.md:300-306: общий префикс 6144 токена (864 MiB) хранится один раз,
         # на запрос — 8448 − 6144 = 2304 собственных токена (324 MiB); «предел ёмкости
         # увеличивается с 10 независимых запросов до 35»; вывод вручную:
         # ⌊(12 GiB − 6144 × 147 456) / (2304 × 147 456)⌋ = ⌊11 978 932 224 / 339 738 624⌋ = 35
@@ -1038,7 +1038,7 @@ class ServingSplitTest(unittest.TestCase):
         self.assertEqual(capacity["value"], 35)
         self.assertEqual(capacity["inputs"]["shared_prefix"], 6144)
         self.assertEqual(capacity["input_units"]["shared_prefix"], "tok")
-        self.assertEqual(capacity["anchor"], "references/source-book/chapter8.md:268")
+        self.assertEqual(capacity["anchor"], "references/source-book/chapter8.md:276")
         self.assertIn("shared_prefix", capacity["formula"])
         self.assertIn("один раз", " ".join(capacity["notes"]))
         # при batch 1 чтение префикса один раз на batch и каждым запросом совпадает
@@ -1048,12 +1048,12 @@ class ServingSplitTest(unittest.TestCase):
         )
 
     def test_shared_prefix_step_reads_prefix_once_per_batch(self) -> None:
-        # вариант B главы 8.6.3 (chapter8.md:666): batch 16, вход 8192, первые 6144 общие.
+        # вариант B главы 8.6.3 (chapter8.md:693): batch 16, вход 8192, первые 6144 общие.
         # Как ядро читает общий префикс, книга не говорит, поэтому нижняя граница
         # читает его один раз на batch; вывод вручную:
         # (15 136 811 008 + 6144·147 456 + 16·2048·147 456) / 1.792e12 = 11.6488 ms.
         # Без дедупликации — (15 136 811 008 + 16·8192·147 456) / 1.792e12 = 19.2322 ms,
-        # как «19.23 ms» при 1792 GB/s для 34,46 GB (chapter8.md:655, 675) и без префикса
+        # как «19.23 ms» при 1792 GB/s для 34,46 GB (chapter8.md:682, 675) и без префикса
         batch = ("--batch", "16")
         independent = values(*self.LONG, *batch)
         shared = values(*self.LONG, *batch, "--shared-prefix-tokens", "6144")
@@ -1998,7 +1998,7 @@ class QueueingCommandTest(unittest.TestCase):
             default["in_system"]["anchor"], "references/source-book/chapter11.md:62"
         )
         for choice, anchor in (
-            ("ch08", "references/source-book/chapter8.md:598"),
+            ("ch08", "references/source-book/chapter8.md:625"),
             ("ch11", "references/source-book/chapter11.md:62"),
             ("ch03", "references/source-book/chapter3.md:75"),
         ):

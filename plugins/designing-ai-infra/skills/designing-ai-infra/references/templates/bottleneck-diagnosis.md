@@ -250,6 +250,6 @@ python3 scripts/calc.py model --config scripts/tests/fixtures/configs/qwen3-8b.j
 
 - Порядок диагностики и таблица компонентов: `references/playbooks/diagnose-serving.md`; оператор и хост — `references/playbooks/optimize-operators-runtime.md`.
 - Проверка оценки измерением и две причины разрыва: `references/source-book/chapter1.md:333`, `references/source-book/chapter1.md:365`.
-- Эксперимент 8-1, калибровка MBU и MFU: `references/source-book/chapter8.md:642`; запрос 6,95 s и вставка prefill: `references/source-book/chapter8.md:24`.
-- Почему прогноз расходится с измерением (8K, 25,83 ms): `references/source-book/chapter4.md:1053`.
+- Эксперимент 8-1, калибровка MBU и MFU: `references/source-book/chapter8.md:669`; запрос 6,95 s и вставка prefill: `references/source-book/chapter8.md:24`.
+- Почему прогноз расходится с измерением (8K, 25,83 ms): `references/source-book/chapter4.md:1078`.
 - CUDA Graph и копирование входа, закон Амдала на запросе: `references/source-book/chapter5.md:820`, `references/source-book/chapter5.md:974`.

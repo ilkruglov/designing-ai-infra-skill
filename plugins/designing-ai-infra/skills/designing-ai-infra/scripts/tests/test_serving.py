@@ -5,7 +5,7 @@ from infra_calc import serving
 
 ANCHORS = (
     "references/source-book/chapter8.md:52",
-    "references/source-book/chapter8.md:268",
+    "references/source-book/chapter8.md:276",
     "references/source-book/chapter1.md:197",
     "references/source-book/chapter1.md:271",
     "references/source-book/chapter1.md:458",
@@ -25,10 +25,10 @@ class ServingTest(unittest.TestCase):
         self.assertEqual(serving.max_concurrent_requests(12 * GIB, 0, 288 * MIB), 42)
 
     def test_shared_prefix_is_stored_once(self) -> None:
-        # chapter8.md:292: «16 длинных запросов совместно используют первые 6144 входных
+        # chapter8.md:300: «16 длинных запросов совместно используют первые 6144 входных
         # токена, KV которых занимает в общей сложности 864 MiB. Собственная часть
         # каждого запроса содержит 8192−6144+255=2303 токена ... 2304 токена, то есть
-        # 324 MiB»; chapter8.md:298: «$b$ однотипных длинных запросов занимают
+        # 324 MiB»; chapter8.md:306: «$b$ однотипных длинных запросов занимают
         # $864+324b$ MiB, поэтому предел ёмкости увеличивается с 10 независимых запросов
         # до 35 запросов с совместным использованием»
         self.assertEqual(
@@ -38,7 +38,7 @@ class ServingTest(unittest.TestCase):
             35,
         )
         self.assertEqual(serving.max_concurrent_requests(12 * GIB, 0, 1188 * MIB), 10)
-        # chapter8.md:295: M_KV = 864 + 16 × 324 = 6048 MiB для 16 запросов
+        # chapter8.md:303: M_KV = 864 + 16 × 324 = 6048 MiB для 16 запросов
         self.assertEqual(864 + 16 * 324, 6048)
         # общий префикс сам не помещается — ноль запросов, а не отрицательное число
         self.assertEqual(
@@ -59,7 +59,7 @@ class ServingTest(unittest.TestCase):
         self.assertEqual(serving.max_concurrent_requests(80e9, 141.11e9, 1e9), 0)
 
     def test_tpot_reads_shared_prefix_once(self) -> None:
-        # вариант B главы 8.6.3 (chapter8.md:666): 16 запросов, общий префикс 6144 токена;
+        # вариант B главы 8.6.3 (chapter8.md:693): 16 запросов, общий префикс 6144 токена;
         # вывод вручную: префикс один раз на batch —
         # (15 136 811 008 + 6144·147 456 + 16·2048·147 456) / 1.792e12 ≈ 11.65 ms
         kv = 147_456
