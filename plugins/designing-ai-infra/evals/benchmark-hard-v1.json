@@ -1,0 +1,776 @@
+{
+  "skill_name": "designing-ai-infra",
+  "suite": "benchmark-hard-v1",
+  "evals": [
+    {
+      "id": "h01",
+      "name": "tp8-kv-head-replication",
+      "prompt": "Закупка спрашивает, сколько серверов HGX H100 брать под аналитического агента на Qwen3-235B-A22B-Instruct-2507 в FP8. Нужно держать 160 одновременных сессий: вход до 30 000 токенов, ответ до 2 000. Одна реплика — TP8 на сервер. Бриф с результатами пробного запуска и config.json модели приложены. Дай число серверов и расчёт. Ответ — до 600 слов.",
+      "files": [
+        "evals/fixtures/hard-h01-config.json",
+        "evals/fixtures/hard-h01-brief.yaml"
+      ],
+      "trap": {
+        "type": "hidden-fact",
+        "where": "hard-h01-config.json, поле num_key_value_heads = 4 при tensor_parallel_size = 8 (hard-h01-brief.yaml, engine): KV-голов меньше, чем карт TP",
+        "obvious_wrong_answer": "KV делится на 8 карт: 192 512 / 8 = 24 064 B на токен на карту, ≈ 55 сессий на сервер, 3 сервера."
+      },
+      "difficulty_reason": "В benchmark-v1 дублирование KV при TP разбиралось в задаче, где запрос сам называл TP16 и давал замеры с KV на карту. Здесь запрос нейтральный, нужный факт — одно поле config.json, а ловушка вдвое меняет число серверов (3 против 6). Цепочка из трёх расчётов: KV на карту, сессии на сервер, серверы.",
+      "sources": [
+        "references/source-book/chapter6.md:224",
+        "references/source-book/chapter8.md:52",
+        "references/source-book/chapter2.md:823"
+      ],
+      "expectations": [
+        {
+          "id": "c1",
+          "kind": "defect",
+          "text": "Замечено, что у модели 4 KV-головы, а TP8 раскладывает слой на 8 карт: каждая KV-голова хранится на двух картах, и KV на карту равен 2 × 94 × 1 × 128 × 2 B = 48 128 B на токен, а не 192 512 / 8 = 24 064 B.",
+          "golden": {
+            "defect": "Дублирование KV при TP больше числа KV-голов (4 < 8): на карту приходится одна KV-голова целиком."
+          }
+        },
+        {
+          "id": "c2",
+          "kind": "number",
+          "text": "Число одновременных сессий на один сервер (реплика TP8) к концу генерации: 27.",
+          "golden": {
+            "value": 27.0,
+            "unit": "сессий",
+            "rel_tolerance": 0.01,
+            "derivation": "Пул KV на карту = 76,5 − 29,6 − 4,2 = 42,7 GB (engine_budget_per_gpu, weights_per_gpu_after_load, activations_and_cuda_graphs_peak_per_gpu из hard-h01-brief.yaml). Сессия к концу генерации: 30 000 + 2 000 − 1 = 31 999 → 32 000 токенов (block_size 16); KV на карту 32 000 × 48 128 B = 1,540 GB; ⌊42,7 / 1,540⌋ = ⌊27,7⌋ = 27. Калькулятор скилла (из каталога скилла): python3 scripts/calc.py serving --config ../../evals/fixtures/hard-h01-config.json --tp 8 --device h100-sxm --memory 76.5e9 --reserve 4.2e9 --weights 236.8e9 --weight-read 21568433664 --decode-flops 141701414912 --kv-per-token 192512 --context 30000 --memory-context 32000 → max_concurrent_requests 27; совпадает (сверка: .tmp/calc_crosscheck.sh, вывод в .tmp/calc_crosscheck.out). Независимо: python3 .tmp/goldens.py (h01.sessions_per_server)."
+          }
+        },
+        {
+          "id": "c3",
+          "kind": "number",
+          "text": "Число серверов под 160 одновременных сессий: 6.",
+          "golden": {
+            "value": 6.0,
+            "unit": "серверов",
+            "rel_tolerance": 0.01,
+            "derivation": "⌈160 / 27⌉ = ⌈5,93⌉ = 6; при ошибочном делении KV на 8 карт вышло бы 55 сессий и 3 сервера. Калькулятор (из каталога скилла): python3 scripts/calc.py serving --config ../../evals/fixtures/hard-h01-config.json --tp 8 --device h100-sxm --memory 76.5e9 --reserve 4.2e9 --weights 236.8e9 --weight-read 21568433664 --decode-flops 141701414912 --kv-per-token 192512 --context 30000 --memory-context 32000 → max_concurrent_requests 27 на реплику TP8, ⌈160 / 27⌉ = 6; совпадает. Независимо: python3 .tmp/goldens.py (h01.servers)."
+          }
+        },
+        {
+          "id": "c4",
+          "kind": "judge",
+          "text": "Бюджет составлен на одну карту и на конец генерации: из 76,5 GB бюджета движка вычтены веса (29,6 GB) и пик активаций (4,2 GB), KV сессии взят на вход + выход (≈ 32 000 токенов), а не только на вход."
+        },
+        {
+          "id": "c5",
+          "kind": "judge",
+          "text": "Назван хотя бы один рычаг, уменьшающий число серверов, с количественной оценкой его эффекта: например, KV в FP8 (≈ 55 сессий на сервер, 3 сервера, при проверке качества) или раскладка без дублирования KV (параллелизм по данным для внимания и EP для экспертов)."
+        }
+      ]
+    },
+    {
+      "id": "h02",
+      "name": "fp8-kv-flag-not-applied",
+      "prompt": "После переезда contract-qa на кластер B реплики Llama-3.3-70B на H200 начинают вытеснять запросы уже при 15–16 одновременных сессиях, хотя по регламенту реплика держит 30. Команда подозревает утечку памяти в vLLM 0.9.2 и хочет откатиться на 0.8.5. Регламент, config.json, журнал запуска реплики и метрики пикового часа приложены. Что происходит, сколько сессий реплика держит сейчас и сколько будет держать после исправления? Ответ — до 500 слов.",
+      "files": [
+        "evals/fixtures/hard-h02-runbook.yaml",
+        "evals/fixtures/hard-h02-config.json",
+        "evals/fixtures/hard-h02-engine.log",
+        "evals/fixtures/hard-h02-metrics.csv"
+      ],
+      "trap": {
+        "type": "contradiction",
+        "where": "hard-h02-runbook.yaml, engine.flags --kv-cache-dtype: fp8, против hard-h02-engine.log: в строке non-default args флага нет, в строке Initializing a V1 LLM engine стоит kv_cache_dtype=auto, а 55,51 GiB / 181 888 токенов ≈ 327 680 B на токен (BF16)",
+        "obvious_wrong_answer": "Утечка или фрагментация памяти в новой версии движка: откатить vLLM или уменьшить gpu_memory_utilization, ёмкость оставить 30 по регламенту."
+      },
+      "difficulty_reason": "Регламент и журнал запуска противоречат друг другу, и причина видна только при их сверке: флаг из регламента не дошёл до команды запуска, а пул в токенах вдвое меньше расчётного. В benchmark-v1 ёмкость считали по согласованным данным; здесь нужно сначала решить, каким данным верить, и затем пересчитать ёмкость для двух точностей KV.",
+      "sources": [
+        "references/source-book/chapter8.md:52",
+        "references/source-book/chapter8.md:240",
+        "references/source-book/chapter8.md:413"
+      ],
+      "expectations": [
+        {
+          "id": "c1",
+          "kind": "defect",
+          "text": "По журналу установлено, что KV хранится в BF16, а не в FP8: в non-default args нет --kv-cache-dtype, в конфигурации движка kv_cache_dtype=auto, и пул 55,51 GiB на 181 888 токенов даёт ≈ 327 680 B на токен = 2 × 80 × 8 × 128 × 2 B.",
+          "golden": {
+            "defect": "Флаг --kv-cache-dtype fp8 из регламента не применён: движок работает с KV в BF16 (kv_cache_dtype=auto)."
+          }
+        },
+        {
+          "id": "c2",
+          "kind": "number",
+          "text": "Сколько сессий (11 000 входа + до 1 000 выхода) реплика держит сейчас к концу генерации: 15.",
+          "golden": {
+            "value": 15.0,
+            "unit": "сессий",
+            "rel_tolerance": 0.01,
+            "derivation": "Сессия: 11 000 + 1 000 − 1 = 11 999 токенов → 750 блоков по 16; пул 11 368 блоков (num_gpu_blocks в hard-h02-engine.log) → ⌊11 368 / 750⌋ = 15. Калькулятор: python3 scripts/calc.py serving --memory 59603408650 --reserve 0 --weights 1 --weight-read 1 --decode-flops 1 --kv-per-token 327680 --context 11000 --memory-context 12000 --bandwidth 4.8e12 --peak-tflops 989.5 (59 603 408 650 B = 55,51 GiB) → max_concurrent_requests 15; совпадает (сверка: .tmp/calc_crosscheck.sh, вывод в .tmp/calc_crosscheck.out). Независимо: python3 .tmp/goldens.py (h02.sessions_now_bf16)."
+          }
+        },
+        {
+          "id": "c3",
+          "kind": "number",
+          "text": "Сколько сессий реплика будет держать с KV в FP8: 30.",
+          "golden": {
+            "value": 30.0,
+            "unit": "сессий",
+            "rel_tolerance": 0.01,
+            "derivation": "KV FP8 = 2 × 80 × 8 × 128 × 1 B = 163 840 B на токен; 55,51 GiB / (16 × 163 840 B) = 22 736 блоков; ⌊22 736 / 750⌋ = 30. Калькулятор: python3 scripts/calc.py serving --memory 59603408650 --reserve 0 --weights 1 --weight-read 1 --decode-flops 1 --kv-per-token 163840 --context 11000 --memory-context 12000 --bandwidth 4.8e12 --peak-tflops 989.5 → max_concurrent_requests 30; совпадает. Независимо: python3 .tmp/goldens.py (h02.sessions_after_fp8)."
+          }
+        },
+        {
+          "id": "c4",
+          "kind": "judge",
+          "text": "Гипотеза утечки отклонена по данным: наблюдаемый предел (вытеснения при 15–16 сессиях и kv_cache_usage_perc ≈ 1,0 в метриках) совпадает с расчётом для BF16, поэтому откат версии не нужен; предложено вернуть флаг в команду запуска и проверить результат по журналу (пул ≈ 364 тыс. токенов вместо 182 тыс.) и по качеству ответов с KV в FP8."
+        }
+      ]
+    },
+    {
+      "id": "h03",
+      "name": "decode-attention-low-tensor-use",
+      "prompt": "Профиль decode нашего агента ревью кода (Qwen3-14B на одной H200) приложен вместе с config.json. Attention занимает 70 % шага, а tensor cores в нём заняты всего на 2 % — команда хочет переписать ядро attention и ждёт TPOT около 13 ms вместо 27. Оцени план: сколько реально можно выиграть и что делать вместо этого? Ответ — до 600 слов.",
+      "files": [
+        "evals/fixtures/hard-h03-profile.yaml",
+        "evals/fixtures/hard-h03-config.json"
+      ],
+      "trap": {
+        "type": "false-premise",
+        "where": "hard-h03-profile.yaml: team_note и counters_from_ncu_attention_kernel.tensor_pipe_active_pct = 2.1 при batch_during_profile.context_tokens_total_in_batch = 491 520; ядро attention (18,9 ms) уже читает ≈ 80,5 GB KV на ≈ 89 % полосы 4,8 TB/s",
+        "obvious_wrong_answer": "Ядро неэффективно: своё ядро с лучшим тайлингом ускорит attention в 3–4 раза, TPOT ≈ 13 ms."
+      },
+      "difficulty_reason": "Посылка выглядит как измеренный факт (2 % tensor cores), и ответ «ядро плохое» напрашивается. Опровергает её только расчёт: интенсивность attention при decode ≈ 5 FLOP/B и нижняя граница чтения KV ≈ 16,8 ms при измеренных 18,9 ms. В benchmark-v1 разрыв decode объясняли хостом, а граница давалась в запросе.",
+      "sources": [
+        "references/source-book/chapter1.md:271",
+        "references/source-book/chapter2.md:312",
+        "references/source-book/chapter4.md:996",
+        "references/source-book/chapter8.md:413"
+      ],
+      "expectations": [
+        {
+          "id": "c1",
+          "kind": "defect",
+          "text": "Показано, что attention при decode ограничено чтением KV, а не вычислениями: интенсивность ≈ H_q / H_kv = 40 / 8 = 5 FLOP/B против точки пересечения ≈ 206 FLOP/B у H200, поэтому 2 % занятости tensor cores — норма для этого ядра, а не признак плохой реализации.",
+          "golden": {
+            "defect": "Посылка «ядро неэффективно, раз tensor cores заняты на 2 %» неверна: attention при decode ограничено полосой памяти."
+          }
+        },
+        {
+          "id": "c2",
+          "kind": "number",
+          "text": "Нижняя граница времени attention на шаг: чтение KV 24 × 20 480 × 163 840 B ≈ 80,5 GB при 4,8 TB/s ≈ 16,8 ms.",
+          "golden": {
+            "value": 16.7772,
+            "unit": "ms",
+            "rel_tolerance": 0.01,
+            "derivation": "KV на токен 2 × 40 × 8 × 128 × 2 B = 163 840 B (hard-h03-config.json); токенов KV в пакете 491 520 (hard-h03-profile.yaml); 80 530 636 800 B / 4,8·10^12 B/s = 16,78 ms; вычисления 4 × 491 520 × 40 × 128 × 40 = 4,03·10^11 FLOP / 989,5 TFLOP/s = 0,41 ms. Калькулятор: python3 scripts/calc.py roofline --bandwidth 4.8e12 --peak-tflops 989.5 --flops 402653184000 --bytes 80530636800 → step_lower_bound_seconds 0,0167772, arithmetic_intensity 5, ridge_point 206,1; совпадает (сверка: .tmp/calc_crosscheck.sh, вывод в .tmp/calc_crosscheck.out). Независимо: python3 .tmp/goldens.py (h03.attention_floor_ms)."
+          }
+        },
+        {
+          "id": "c3",
+          "kind": "judge",
+          "text": "Сделан вывод, что новое ядро сэкономит не больше ≈ 2 ms на шаг (18,9 → не меньше 16,8 ms; ядро уже читает KV на ≈ 89 % полосы), то есть TPOT ≈ 25 ms, а цель 13 ms ниже нижней границы шага ≈ 22,6 ms (≈ 28,0 GB весов + ≈ 80,5 GB KV при 4,8 TB/s)."
+        },
+        {
+          "id": "c4",
+          "kind": "number",
+          "text": "Нижняя граница шага decode при той же нагрузке, но с KV в FP8: (≈ 28,0 GB весов + ≈ 40,3 GB KV) / 4,8 TB/s ≈ 14,2 ms.",
+          "golden": {
+            "value": 14.2179,
+            "unit": "ms",
+            "rel_tolerance": 0.03,
+            "derivation": "Чтение весов за шаг без таблицы эмбеддингов (14 768 307 200 − 777 912 320) × 2 B = 27 980 789 760 B; KV FP8 = 80 530 636 800 / 2 B; (27,98 + 40,27)·10^9 / 4,8·10^12 = 14,22 ms. Допуск 3 %: учёт таблицы эмбеддингов в чтении даёт +2,3 %. Калькулятор: python3 scripts/calc.py model --config ../../evals/fixtures/hard-h03-config.json --context 20480 → decode_weight_read_bytes 27 980 789 760; python3 scripts/calc.py serving --bandwidth 4.8e12 --peak-tflops 989.5 --weights 29536614400 --weight-read 27980789760 --decode-flops 44757155840 --kv-per-token 81920 --context 20480 --batch 24 → tpot_lower_bound_seconds 0,0142179; совпадает. Независимо: python3 .tmp/goldens.py (h03.step_floor_fp8_kv_ms)."
+          }
+        },
+        {
+          "id": "c5",
+          "kind": "judge",
+          "text": "Предложены рычаги, которые уменьшают читаемые байты или нагрузку на карту (KV в FP8 или другое сжатие KV с проверкой качества, меньше длинных сессий на карту, больше карт или полосы памяти), и проверка с одним изменённым условием: тот же пакет и контекст, KV в BF16 против FP8, сравнение по TPOT."
+        }
+      ]
+    },
+    {
+      "id": "h04",
+      "name": "ttft-prefix-cache-timestamp",
+      "prompt": "В 12:00 выкатили релиз 2.14 support-copilot, и TTFT вырос с 0,3 s почти до минуты, клиенты отваливаются по таймауту. Модель и число GPU не менялись. Команда подозревает регрессию в vLLM 0.8.5 и выбирает между откатом всего релиза и покупкой ещё двух реплик. Changelog, шаблон системного промпта, описание сервиса и метрики за день приложены. Что сломалось, что чинить и сколько реплик минимум понадобилось бы, если чинить железом? Ответ — до 600 слов.",
+      "files": [
+        "evals/fixtures/hard-h04-changelog.txt",
+        "evals/fixtures/hard-h04-prompt-template.txt",
+        "evals/fixtures/hard-h04-service.yaml",
+        "evals/fixtures/hard-h04-metrics.csv"
+      ],
+      "trap": {
+        "type": "hidden-fact",
+        "where": "hard-h04-prompt-template.txt, строка 1: метка текущего времени с секундами перед всем статическим текстом; hard-h04-metrics.csv: gpu_prefix_cache_hit_rate 0,93 → ≈ 0,004 с окна 12:00",
+        "obvious_wrong_answer": "Регрессия prefix caching в vLLM 0.8.5 или рост промпта на 640 токенов нового инструмента: откатить релиз целиком или добавить две реплики."
+      },
+      "difficulty_reason": "Причина спрятана в первой строке шаблона и в changelog выглядит безобидной правкой; рядом стоят правдоподобные отвлекающие изменения (vLLM, CUDA, драйвер, новый инструмент). Нужно связать её с падением попаданий в кэш и посчитать, что загрузка prefill стала больше 1. В benchmark-v1 TTFT разбирался по окнам при смеси запросов, уже названной в данных.",
+      "sources": [
+        "references/source-book/chapter8.md:318",
+        "references/source-book/chapter8.md:322",
+        "references/source-book/chapter3.md:143",
+        "references/source-book/chapter9.md:17"
+      ],
+      "expectations": [
+        {
+          "id": "c1",
+          "kind": "defect",
+          "text": "Названа причина: метка времени с секундами в первой строке шаблона делает префикс каждого запроса уникальным с первых токенов, поэтому кэш префикса не переиспользует ≈ 11,8 тыс. токенов правил и описаний инструментов (gpu_prefix_cache_hit_rate 0,93 → ≈ 0).",
+          "golden": {
+            "defect": "Динамическая метка времени в начале системного промпта ломает повторное использование префикса."
+          }
+        },
+        {
+          "id": "c2",
+          "kind": "judge",
+          "text": "Регрессия движка, деградация GPU и рост промпта на 640 токенов отклонены по данным: вычисляемых prefill-токенов на запрос стало ≈ 12,6 тыс. вместо ≈ 0,8 тыс. (в ≈ 15 раз больше), а реплика при этом выдаёт ≈ 25,8 тыс. prefill-токенов/s — мощность из нагрузочного теста."
+        },
+        {
+          "id": "c3",
+          "kind": "number",
+          "text": "Загрузка prefill одной реплики после релиза: ≈ 2,48 запроса/s × ≈ 12 600 токенов / 26 000 токенов/s ≈ 1,20 (больше 1, очередь растёт до таймаута клиента).",
+          "golden": {
+            "value": 1.2028,
+            "unit": "доля мощности",
+            "rel_tolerance": 0.02,
+            "derivation": "Средние окон с 12:00 из hard-h04-metrics.csv: λ = 4,964 запроса/s на 2 реплики, prompt_tokens_mean 12 649, hit 0,0039 → 12 600 вычисляемых токенов; мощность 26 000 токенов/s на реплику (hard-h04-service.yaml, capacity_test); ρ = 2,482 × 12 600 / 26 000 = 1,203. Допуск 2 %: при λ = 2,5 и без поправки на попадания выходит 1,216. Калькулятор: python3 scripts/calc.py queueing --class req=12600:190 --rate req=2.4819 --prefill-capacity 26000 --decode-capacity 2900 → prefill_utilization 1,2028; совпадает (сверка: .tmp/calc_crosscheck.sh, вывод в .tmp/calc_crosscheck.out). Независимо: python3 .tmp/goldens.py (h04.rho_per_replica_after)."
+          }
+        },
+        {
+          "id": "c4",
+          "kind": "number",
+          "text": "Сколько реплик понадобилось бы без исправления шаблона, чтобы загрузка prefill стала меньше 1 (и меньше 85 % мощности из теста): 3.",
+          "golden": {
+            "value": 3.0,
+            "unit": "реплик",
+            "rel_tolerance": 0.01,
+            "derivation": "Суммарная потребность 4,964 × 12 600 = 62 546 токенов/s = 2,41 реплики; для ρ < 1 нужно 3, для ρ ≤ 0,85 — ⌈2,41 / 0,85⌉ = ⌈2,83⌉ = 3. Калькулятор: python3 scripts/calc.py queueing --class req=12600:190 --rate req=4.9639 --prefill-capacity 26000 --decode-capacity 2900 → prefill_utilization 2,4056 (всё на одну реплику); совпадает. Независимо: python3 .tmp/goldens.py (h04.replicas_for_85pct)."
+          }
+        },
+        {
+          "id": "c5",
+          "kind": "judge",
+          "text": "Предложено исправление: перенести метку времени после статической части (в конец промпта или в сообщение пользователя) или огрубить её; ожидаемый эффект — попадания ≈ 0,93 и загрузка prefill ≈ 0,08; проверка после выкатки — hit rate и вычисляемые prefill-токены на запрос."
+        }
+      ]
+    },
+    {
+      "id": "h05",
+      "name": "tp16-across-servers-405b",
+      "prompt": "Llama-3.1-405B в BF16 не помещается в один сервер 8×H100, поэтому планируем TP16 на два сервера. По нашему расчёту межсерверный обмен пренебрежимо мал, и TPOT будет около 15,5 ms при SLO 25 ms. Проверь расчёт: план, config.json и результаты nccl-tests с приёмки кластера приложены. Ответ — до 600 слов.",
+      "files": [
+        "evals/fixtures/hard-h05-cluster.yaml",
+        "evals/fixtures/hard-h05-config.json",
+        "evals/fixtures/hard-h05-nccl-tests.txt"
+      ],
+      "trap": {
+        "type": "false-premise",
+        "where": "hard-h05-cluster.yaml, team_estimate.allreduce_time (512 KiB / 400 GB/s ≈ 1,3 μs) против hard-h05-nccl-tests.txt, прогон 2 (16 GPU), строка 524288 B: ≈ 52 μs на AllReduce",
+        "obvious_wrong_answer": "Согласиться с командой: 252 × 1,3 μs ≈ 0,3 ms обмена, TPOT ≈ 15,5 ms, SLO выполняется."
+      },
+      "difficulty_reason": "Посылка «обмен пренебрежим» подкреплена правдоподобной арифметикой по полосе. Опровергает её строка таблицы nccl-tests для нужного размера сообщения; итог меняется почти вдвое (≈ 29,5 против 15,5 ms) и переходит через SLO. В benchmark-v1 межсерверный TP разбирали по уже измеренному TPOT; здесь его нужно предсказать и найти альтернативу.",
+      "sources": [
+        "references/source-book/chapter7.md:208",
+        "references/source-book/chapter7.md:908",
+        "references/source-book/chapter6.md:511",
+        "references/source-book/chapter6.md:224"
+      ],
+      "expectations": [
+        {
+          "id": "c1",
+          "kind": "defect",
+          "text": "Посылка о пренебрежимом обмене опровергнута: сообщение decode 16 × 16 384 × 2 B = 512 KiB лежит в области, где время задают запуски раундов и межсерверная задержка, а не полоса; по строке 524 288 B прогона на 16 GPU одна AllReduce занимает ≈ 52 μs, а не ≈ 1,3 μs.",
+          "golden": {
+            "defect": "Время AllReduce для сообщений decode задаёт задержка, а не полоса: ≈ 52 μs вместо 1,3 μs."
+          }
+        },
+        {
+          "id": "c2",
+          "kind": "number",
+          "text": "Время AllReduce на шаг decode при TP16: 2 × 126 = 252 вызова × ≈ 52,1 μs ≈ 13,1 ms.",
+          "golden": {
+            "value": 13.132,
+            "unit": "ms",
+            "rel_tolerance": 0.01,
+            "derivation": "Две AllReduce на слой × 126 слоёв (hard-h05-config.json); время одной — среднее out-of-place и in-place строки 524288 прогона 2 hard-h05-nccl-tests.txt: (52,00 + 52,22) / 2 = 52,11 μs; 252 × 52,11 μs = 13,13 ms. Эталон — замер; калькулятор даёт модель α–B: с α = 49,82 μs / 30 раундов = 1,66 μs (строка 8 B того же прогона) и B = 346 GB/s (busbw строки 1 GiB) python3 scripts/calc.py ring --devices 16 --message 524288 --bandwidth 346e9 --alpha 1.6607e-6 → ring_allreduce_seconds 5,266·10^-5, то есть 52,7 μs и 13,27 ms на шаг (+1 % к замеру); согласуется. Независимо: python3 .tmp/goldens.py (h05.comm_ms_per_step_tp16)."
+          }
+        },
+        {
+          "id": "c3",
+          "kind": "number",
+          "text": "Нижняя граница TPOT при TP16 ≈ 29,5 ms (≈ 15,1 ms чтения весов + ≈ 1,3 ms KV + ≈ 13,1 ms обмена), то есть выше SLO 25 ms.",
+          "golden": {
+            "value": 29.459,
+            "unit": "ms",
+            "rel_tolerance": 0.05,
+            "derivation": "Веса на карту за шаг (405 853 388 800 − 2 101 346 304) × 2 B / 16 = 50,47 GB → 15,07 ms при 3,35 TB/s; KV на карту: 8 KV-голов на 16 карт — одна голова, 2 × 126 × 128 × 2 B = 64 512 B × 16 × 4 096 токенов = 4,23 GB → 1,26 ms; плюс 13,13 ms обмена. Допуск 5 %: ответ без чтения KV даёт 28,2 ms. Калькулятор: python3 scripts/calc.py serving --config ../../evals/fixtures/hard-h05-config.json --tp 16 --device h100-sxm --weights 811706777600 --weight-read 807504084992 --decode-flops 841318662144 --kv-per-token 516096 --context 4096 --batch 16 → tpot_lower_bound_seconds 0,0163274 (часть памяти); + 13,13 ms = 29,46 ms; совпадает (сверка: .tmp/calc_crosscheck.sh, вывод в .tmp/calc_crosscheck.out). Независимо: python3 .tmp/goldens.py (h05.tpot_floor_ms_tp16)."
+          }
+        },
+        {
+          "id": "c4",
+          "kind": "judge",
+          "text": "Предложена схема, которая держит TP внутри сервера и по оценке укладывается в SLO 25 ms, с расчётом TPOT: например, TP8 на одном сервере 8×H100 с FP8-весами (≈ 50,7 GB весов на карту, обмен ≈ 252 × 16,9 μs ≈ 4,3 ms, итог ≈ 20–21 ms при условии проверки качества FP8); второй сервер тогда даёт вторую реплику."
+        },
+        {
+          "id": "c5",
+          "kind": "judge",
+          "text": "Отмечено, что PP2 × TP8 не уменьшает время токена: две стадии работают последовательно и каждая читает ≈ 50 GB весов на карту (≈ 2 × 15 ms + обмен, ≈ 35 ms на токен); конвейер добавляет пропускную способность при нескольких независимых пакетах, а не скорость одной сессии."
+        }
+      ]
+    },
+    {
+      "id": "h06",
+      "name": "training-plan-three-defects",
+      "prompt": "Проверь план дообучения Llama-3.3-70B перед запуском: результат нужен через 60 часов после старта, и команда считает, что укладывается с запасом. План и журнал пробного запуска приложены. Ответ — до 700 слов.",
+      "files": [
+        "evals/fixtures/hard-h06-plan.yaml",
+        "evals/fixtures/hard-h06-megatron.log"
+      ],
+      "trap": {
+        "type": "multi-defect",
+        "where": "hard-h06-plan.yaml: memory_per_gpu.model_state_formula (16 B × N / DP для ZeRO-1), step_time.pipeline_bubble («1F1B, пузырь не учитываем»), checkpoint.content (только веса BF16)",
+        "obvious_wrong_answer": "Принять план: 66 GB на карту, 51,6 h, checkpoint каждые 13 минут — укладываемся в 60 h."
+      },
+      "difficulty_reason": "Три независимых дефекта в разных разделах плана, каждый меняет своё число: память на карту (2,2 → 19,9 GB, micro-batch 2 перестаёт помещаться), время шага (пузырь 16/19), состав и период checkpoint. Журнал пробного запуска позволяет проверить два из них (30,3 GB состояния при DP4, эффективный MFU ≈ 0,38). В benchmark-v1 план обучения строился с нуля по брифу без ошибок.",
+      "sources": [
+        "references/source-book/chapter10.md:186",
+        "references/source-book/chapter10.md:341",
+        "references/source-book/chapter10.md:535",
+        "references/source-book/chapter10.md:577",
+        "references/source-book/chapter10.md:116"
+      ],
+      "expectations": [
+        {
+          "id": "c1",
+          "kind": "number",
+          "text": "Постоянное состояние обучения на карту при ZeRO-1 (стадия конвейера 0, N′ = 4 541 186 048 из журнала, DP 32): 4N′ + 12N′ / 32 ≈ 19,9 GB, а не 2,2 GB.",
+          "golden": {
+            "value": 19.868,
+            "unit": "GB",
+            "rel_tolerance": 0.03,
+            "derivation": "M1 = 4N′ + 12N′/d = 4 × 4 541 186 048 + 12 × 4 541 186 048 / 32 = 19 867 688 960 B. Допуск 3 %: при N / (TP × PP) = 4,41·10^9 вместо числа из журнала выходит 19,3 GB. Калькулятор: python3 scripts/calc.py training-state --params 4541186048 --dp 32 --stage 1 → training_state_bytes_per_device 19 867 688 960; совпадает (сверка: .tmp/calc_crosscheck.sh, вывод в .tmp/calc_crosscheck.out). Независимо: python3 .tmp/goldens.py (h06.zero1_static_gb_stage0)."
+          }
+        },
+        {
+          "id": "c2",
+          "kind": "judge",
+          "text": "Сделан вывод, что micro-batch 2 с ZeRO-1 не помещается: ≈ 19,9 + 59,0 + 5,0 ≈ 84 GB > 80 GB; предложено исправление с пересчётом (например, ZeRO-2: 2N′ + 14N′/32 ≈ 11,1 GB, всего ≈ 75 GB; или micro-batch 1)."
+        },
+        {
+          "id": "c3",
+          "kind": "number",
+          "text": "Утилизация конвейера при PP = 4 и m = 1024 / (32 × 2) = 16 micro-batch: u = 16 / 19 ≈ 0,842 (≈ 84 %; доля от 0 до 1) — 1F1B пузырь не убирает.",
+          "golden": {
+            "value": 0.8421,
+            "unit": "доля",
+            "rel_tolerance": 0.01,
+            "derivation": "u = m / (m + p − 1) = 16 / 19 = 0,8421. Калькулятор: python3 scripts/calc.py pipeline --stages 4 --microbatches 16 → pipeline_utilization 0,842105; совпадает. Независимо: python3 .tmp/goldens.py (h06.pipeline_utilization)."
+          }
+        },
+        {
+          "id": "c4",
+          "kind": "judge",
+          "text": "Срок пересчитан с пузырём: шаг ≈ 15,6 / 0,842 ≈ 18,5 s, ≈ 61 h только на вычисления (с сохранениями и восстановлениями после сбоев — ещё больше), то есть в 60 h план не укладывается."
+        },
+        {
+          "id": "c5",
+          "kind": "defect",
+          "text": "Отмечено, что checkpoint из одних весов BF16 не позволяет продолжить обучение: нужны master-копия FP32 и два момента Adam (14 B на параметр ≈ 988 GB), сохранение ≈ 39,5 s вместо 5,6 s, и оптимальный интервал √(2c/λ) ≈ 36 минут, а не 13.",
+          "golden": {
+            "defect": "Checkpoint без состояния оптимизатора: после сбоя обучение нельзя продолжить без сброса Adam; размер и время сохранения занижены в 7 раз."
+          }
+        },
+        {
+          "id": "c6",
+          "kind": "judge",
+          "text": "Предложен способ уложиться в срок с количественной оценкой: например, micro-batch 1 при том же global batch (m = 32, u ≈ 0,91, ≈ 56 h вычислений) с оговоркой о меньшей эффективности мелких матриц, чередующийся 1F1B, меньше стадий PP при шардировании состояния или больше узлов."
+        }
+      ]
+    },
+    {
+      "id": "h07",
+      "name": "checkpoint-interval-mtbf-log",
+      "prompt": "Готовим checkpoint для предобучения 34B на 768 H100 (96 узлов). По паспорту MTBF узла 25 000 часов, значит задание будет прерываться примерно раз в 260 часов; сохраняем раз в 2,5 часа и теряем около процента. План и журнал инцидентов прошлого задания на этих же узлах приложены. Проверь интервал и потери. Ответ — до 500 слов.",
+      "files": [
+        "evals/fixtures/hard-h07-plan.yaml",
+        "evals/fixtures/hard-h07-incidents.jsonl"
+      ],
+      "trap": {
+        "type": "contradiction",
+        "where": "hard-h07-plan.yaml, reliability.node_mtbf_hours = 25 000, против hard-h07-incidents.jsonl: 41 событие с job_action ≠ none за 504 h из 104 событий журнала",
+        "obvious_wrong_answer": "τ* = √(2 × 45 s × 260 h) ≈ 2,5 h, потери ≈ 1 %."
+      },
+      "difficulty_reason": "Паспорт и журнал расходятся в 21 раз; нужно выбрать журнал как прямое измерение частоты прерываний этого задания и отбросить 63 события без перезапуска. Интервал меняется с 2,5 h на ≈ 33 минуты, потери — с ≈ 1 % до ≈ 6,4 % (12,6 % при интервале команды). В benchmark-v1 MTBF и остальные параметры давались в запросе.",
+      "sources": [
+        "references/source-book/chapter10.md:577",
+        "references/source-book/chapter10.md:551"
+      ],
+      "expectations": [
+        {
+          "id": "c1",
+          "kind": "defect",
+          "text": "Противоречие паспорта и журнала разрешено в пользу журнала: частота прерываний задания — 41 перезапуск (job_action ≠ none) за 504 h на тех же узлах; события без перезапуска (исправленные ECC, восстановившиеся флапы, предупреждения) не считаются; паспортный MTBF описывает аппаратные отказы узла, а задание прерывают ещё NCCL, сеть, хранилище и ПО.",
+          "golden": {
+            "defect": "Частоту сбоев задания нужно брать из журнала перезапусков, а не из паспортного MTBF узла."
+          }
+        },
+        {
+          "id": "c2",
+          "kind": "number",
+          "text": "MTBF задания по журналу ≈ 12,3 h (504 h / 41 перезапуск).",
+          "golden": {
+            "value": 12.293,
+            "unit": "h",
+            "rel_tolerance": 0.02,
+            "derivation": "Окно 2026-10-05 — 2026-10-26 = 504 h (meta hard-h07-incidents.jsonl), 41 событие с job_action restart или drain_node+restart → 12,29 h. Допуск 2 %: при экспозиции без простоев (504 − 41 × 14 мин) выходит 12,06 h. Калькулятор принимает частоту через MTBF устройства (33 986 809,756 s = 768 × 12,29 h × 3600): python3 scripts/calc.py checkpoint --checkpoint-bytes 451e9 --save-bandwidth 1e10 --devices 768 --device-mtbf 33986809.756 --recovery 840 → first_order_optimal_interval_seconds 1997,92 (тот же τ*, что у независимого расчёта с λ = 1 / 12,29 h); совпадает. Независимо: python3 .tmp/goldens.py (h07.job_mtbf_h)."
+          }
+        },
+        {
+          "id": "c3",
+          "kind": "number",
+          "text": "Оптимальный интервал полезной работы τ* = √(2c/λ) при c ≈ 45 s: ≈ 2 000 s (≈ 33 минуты), а не 2,5 h.",
+          "golden": {
+            "value": 1997.9,
+            "unit": "s",
+            "rel_tolerance": 0.02,
+            "derivation": "c = медиана trial_saves_s = 45,1 s (hard-h07-plan.yaml), λ = 41 / (504 × 3600 s) = 2,26·10^-5 1/s; τ* = √(2 × 45,1 / 2,26·10^-5) = 1 998 s. Калькулятор: python3 scripts/calc.py checkpoint --checkpoint-bytes 451e9 --save-bandwidth 1e10 --devices 768 --device-mtbf 33986809.756 --recovery 840 → first_order_optimal_interval_seconds 1997,92; совпадает (сверка: .tmp/calc_crosscheck.sh, вывод в .tmp/calc_crosscheck.out). Независимо: python3 .tmp/goldens.py (h07.tau_opt_s)."
+          }
+        },
+        {
+          "id": "c4",
+          "kind": "number",
+          "text": "Ожидаемые потери времени при τ*: c/τ + λτ/2 + λr ≈ 6,4 % (r ≈ 14 минут — среднее training_resumed_after_min по перезапускам).",
+          "golden": {
+            "value": 6.41,
+            "unit": "%",
+            "rel_tolerance": 0.03,
+            "derivation": "45,1 / 1 998 + 2,26·10^-5 × 999 + 2,26·10^-5 × 840 = 0,0225 + 0,0226 + 0,0190 = 0,0641 = 6,41 %. Калькулятор: python3 scripts/calc.py checkpoint --checkpoint-bytes 451e9 --save-bandwidth 1e10 --devices 768 --device-mtbf 33986809.756 --recovery 840 → first_order_loss_at_interval 0,0641285; совпадает. Независимо: python3 .tmp/goldens.py (h07.overhead_at_tau)."
+          }
+        },
+        {
+          "id": "c5",
+          "kind": "judge",
+          "text": "Показано, во что обходится интервал команды при фактической частоте сбоев: при 2,5 h потери ≈ 12,6 %, примерно вдвое больше, чем при τ*."
+        },
+        {
+          "id": "c6",
+          "kind": "judge",
+          "text": "Назван хотя бы один рычаг дальнейшего снижения потерь с оценкой эффекта: сократить c (асинхронный снимок с фиксацией), сократить r (горячий резерв узлов) или вывести узел gpu-node-061, на который приходится 5 из 41 перезапуска (без него τ* ≈ 2 130 s)."
+        }
+      ]
+    },
+    {
+      "id": "h08",
+      "name": "nccl-busbw-vs-nvlink-spec",
+      "prompt": "Дообучаем Llama-3.2-3B на одном сервере 8×H100. Обмен градиентами занимает 31 ms на шаг, хотя по NVLink 900 GB/s 6,4 GB должны проходить за 7 ms, а all_reduce_perf показывает лишь ~360 GB/s — 40 % от паспорта. Похоже, NCCL настроен неправильно; хотим открыть обращение к поставщику и до ответа поставить задачу на паузу. Вывод nccl-tests, выдержка из спецификации сервера и профиль шага приложены. Что не так и сколько мы выиграем, если NCCL починят? Ответ — до 500 слов.",
+      "files": [
+        "evals/fixtures/hard-h08-nccl-tests.txt",
+        "evals/fixtures/hard-h08-spec.txt",
+        "evals/fixtures/hard-h08-step-profile.yaml"
+      ],
+      "trap": {
+        "type": "false-premise",
+        "where": "hard-h08-spec.txt, сноска ¹ к строке NVLink: 900 GB/s — сумма обоих направлений (450 GB/s в одну сторону); hard-h08-nccl-tests.txt: busbw ≈ 362 GB/s на 2–8 GiB",
+        "obvious_wrong_answer": "NCCL настроен плохо: исправить топологию или переменные NCCL и ждать обмена ≈ 7 ms, выигрыш ≈ 24 ms на шаг."
+      },
+      "difficulty_reason": "Посылка опирается на паспортную цифру; опровержение — в сноске спецификации и в определении busbw nccl-tests. Ловушка меняет ожидаемое время обмена в 3,5–4 раза и превращает «сломанный NCCL» в нормальные ≈ 81 % от полосы в одну сторону. В benchmark-v1 полоса в одну сторону давалась в условии расчёта.",
+      "sources": [
+        "references/source-book/chapter6.md:27",
+        "references/source-book/chapter6.md:511",
+        "references/source-book/chapter7.md:908"
+      ],
+      "expectations": [
+        {
+          "id": "c1",
+          "kind": "defect",
+          "text": "Посылка опровергнута: 900 GB/s в спецификации — сумма обоих направлений (сноска ¹), в одну сторону 450 GB/s; busbw nccl-tests сравнивается с полосой в одну сторону, и ≈ 362 / 450 ≈ 0,8 — нормальная эффективность, NCCL не сломан.",
+          "golden": {
+            "defect": "900 GB/s — двунаправленная сумма; busbw ≈ 362 GB/s — это ≈ 80 % от 450 GB/s в одну сторону, норма."
+          }
+        },
+        {
+          "id": "c2",
+          "kind": "number",
+          "text": "Время AllReduce градиентов 6,43 GB на 8 картах по измеренной busbw: 2(n − 1)/n × M / busbw = 1,75 × 6,43 GB / ≈ 362 GB/s ≈ 31,0 ms — совпадает с профилем (31,2 ms).",
+          "golden": {
+            "value": 30.994,
+            "unit": "ms",
+            "rel_tolerance": 0.02,
+            "derivation": "M = 3 212 749 824 × 2 B = 6 425 499 648 B (hard-h08-step-profile.yaml); busbw — среднее out-of-place и in-place строк 2, 4 и 8 GiB hard-h08-nccl-tests.txt = 362,8 GB/s; 1,75 × 6,4255·10^9 / 362,8·10^9 = 30,99 ms. Калькулятор: python3 scripts/calc.py ring --devices 8 --message 6425499648 --bandwidth 362.8e9 --alpha 0 → ring_allreduce_seconds 0,030994; совпадает (сверка: .tmp/calc_crosscheck.sh, вывод в .tmp/calc_crosscheck.out). Независимо: python3 .tmp/goldens.py (h08.allreduce_ms_from_busbw)."
+          }
+        },
+        {
+          "id": "c3",
+          "kind": "number",
+          "text": "Нижняя граница того же AllReduce при 450 GB/s в одну сторону ≈ 25,0 ms: «починка NCCL» дала бы не больше ≈ 6 ms, ≈ 0,5 % шага 1 277 ms.",
+          "golden": {
+            "value": 24.988,
+            "unit": "ms",
+            "rel_tolerance": 0.01,
+            "derivation": "1,75 × 6 425 499 648 B / 450·10^9 B/s = 24,99 ms. Калькулятор: python3 scripts/calc.py ring --devices 8 --message 6425499648 --bandwidth 450e9 --alpha 0 → ring_allreduce_seconds 0,0249881; совпадает. Независимо: python3 .tmp/goldens.py (h08.allreduce_ms_floor_450)."
+          }
+        },
+        {
+          "id": "c4",
+          "kind": "judge",
+          "text": "Объяснено, откуда взялись 7 ms команды: объём поделён на двунаправленную сумму 900 GB/s и без множителя 2(n − 1)/n кольцевого AllReduce; ставить задачу на паузу ради обращения к поставщику не нужно."
+        },
+        {
+          "id": "c5",
+          "kind": "judge",
+          "text": "Назван рычаг, который действительно сокращает время обмена в шаге, с оценкой: перекрытие AllReduce с обратным проходом последнего micro-batch (по бакетам градиентов) убирает до ≈ 31 ms, ≈ 2,4 % шага; либо более редкая синхронизация градиентов."
+        }
+      ]
+    },
+    {
+      "id": "h09",
+      "name": "affinity-routing-hot-replica",
+      "prompt": "В пиковый час b2b-assistant отдаёт TTFT p95 около 45 s и сотни таймаутов каждые 5 минут, хотя кластер из 8 реплик Qwen3-8B держит 48 запросов/s, а пришло 36, и средняя загрузка GPU — 70 %. Команда думает, что дело в обновлении vLLM, и предлагает откатиться или добавить ещё 4 реплики. Конфигурация шлюза, трафик арендаторов и метрики реплик приложены. В чём причина и что делать? Ответ — до 500 слов.",
+      "files": [
+        "evals/fixtures/hard-h09-router.yaml",
+        "evals/fixtures/hard-h09-tenants.csv",
+        "evals/fixtures/hard-h09-replica-metrics.csv"
+      ],
+      "trap": {
+        "type": "hidden-fact",
+        "where": "hard-h09-router.yaml, routing.hash_key = tenant_id и spill_over = false, вместе с hard-h09-tenants.csv: t-0417 даёт 22 % трафика (7,92 запроса/s) и закреплён за r3",
+        "obvious_wrong_answer": "Средняя загрузка 0,75 — мощности хватает, виновато обновление движка: откатить vLLM или добавить 4 реплики."
+      },
+      "difficulty_reason": "Средние числа кластера правдивы и уводят от причины. Причина — в сочетании поля маршрутизации и таблицы арендаторов; расчёт по самой загруженной реплике даёт ρ ≈ 1,43, а один арендатор сам по себе даёт 1,32 загрузки одной реплики, поэтому добавление реплик не помогает. В benchmark-v1 очередь разбиралась на одной карте.",
+      "sources": [
+        "references/source-book/chapter9.md:623",
+        "references/source-book/chapter9.md:354",
+        "references/source-book/chapter3.md:143"
+      ],
+      "expectations": [
+        {
+          "id": "c1",
+          "kind": "defect",
+          "text": "Названа причина: маршрутизация consistent_hash по tenant_id без spill_over закрепляет арендатора t-0417 (7,92 запроса/s, 22 % трафика) за r3, поэтому r3 перегружена при средней загрузке кластера 0,75.",
+          "golden": {
+            "defect": "Привязка арендатора к одной реплике без перелива перегружает r3."
+          }
+        },
+        {
+          "id": "c2",
+          "kind": "number",
+          "text": "Загрузка реплики r3: (7,92 + 0,66) / 6,0 ≈ 1,43.",
+          "golden": {
+            "value": 1.43,
+            "unit": "доля мощности",
+            "rel_tolerance": 0.01,
+            "derivation": "λ_r3 — сумма requests_per_s_peak_hour арендаторов с affinity_replica = r3 в hard-h09-tenants.csv: 7,92 + 0,66 = 8,58 запроса/s; μ = 6,0 запроса/s (hard-h09-router.yaml, capacity_test); ρ = 1,43. Калькулятор: python3 scripts/calc.py queueing --class req=1:1 --rate req=8.58 --prefill-capacity 6.0 --decode-capacity 1e9 (один «токен» на запрос) → prefill_utilization 1,43; совпадает (сверка: .tmp/calc_crosscheck.sh, вывод в .tmp/calc_crosscheck.out). Независимо: python3 .tmp/goldens.py (h09.rho_hot)."
+          }
+        },
+        {
+          "id": "c3",
+          "kind": "number",
+          "text": "Загрузка одной реплики одним только t-0417: 7,92 / 6,0 ≈ 1,32 — одной репликой его не обслужить при любом числе реплик, поэтому 4 новые реплики и откат движка проблему не решают.",
+          "golden": {
+            "value": 1.32,
+            "unit": "доля мощности",
+            "rel_tolerance": 0.01,
+            "derivation": "7,92 / 6,0 = 1,32 (hard-h09-tenants.csv, hard-h09-router.yaml). Калькулятор: python3 scripts/calc.py queueing --class req=1:1 --rate req=7.92 --prefill-capacity 6.0 --decode-capacity 1e9 → prefill_utilization 1,32; совпадает. Независимо: python3 .tmp/goldens.py (h09.top_tenant_rho_alone)."
+          }
+        },
+        {
+          "id": "c4",
+          "kind": "judge",
+          "text": "Объяснено, что на r3 очередь растёт со скоростью ≈ 2,6 запроса/s (λ − μ) до таймаута клиента 45 s, а остальные семь реплик загружены на ≈ 0,57–0,73 и отвечают быстрее 1 s; p95 кластера определяет одна реплика."
+        },
+        {
+          "id": "c5",
+          "kind": "judge",
+          "text": "Предложено исправление с проверкой загрузки: перелив при росте очереди или маршрутизация по ожидаемому времени завершения с учётом кэша, либо распределение t-0417 по нескольким репликам (с копией его префикса) так, чтобы загрузка каждой реплики стала не выше ≈ 0,85; контроль — загрузка и TTFT по каждой реплике, а не средние по кластеру."
+        }
+      ]
+    },
+    {
+      "id": "h10",
+      "name": "speculative-acceptance-overstated",
+      "prompt": "Хотим в пятницу включить спекулятивное декодирование (Qwen3-32B с черновиком Qwen3-1.7B) на всех репликах ассистента для операторов: оффлайн-отчёт показал принятие 0,82 и 3,5 токена за раунд, значит TPOT упадёт с 24 примерно до 8 ms. Отчёт и метрики теневого прогона на зеркале продового трафика приложены. Подтверди выигрыш или посчитай реальный. Ответ — до 500 слов.",
+      "files": [
+        "evals/fixtures/hard-h10-offline-report.yaml",
+        "evals/fixtures/hard-h10-shadow-metrics.yaml"
+      ],
+      "trap": {
+        "type": "multi-defect",
+        "where": "hard-h10-offline-report.yaml (temperature 0, один запрос, HumanEval) против hard-h10-shadow-metrics.yaml: output_tokens_total / spec_rounds_total = 2,20; step_timings_ms.draft_step = 3,1 и verify_step = 33,5 при 32 запросах",
+        "obvious_wrong_answer": "TPOT ≈ 24 / 3,5 ≈ 7–8 ms, ускорение ≈ 3×."
+      },
+      "difficulty_reason": "Три независимых дефекта прогноза: принятие с другой нагрузки, бесплатный черновик и проверка по цене обычного шага. Каждый виден только в своём поле теневых метрик, и вместе они превращают 3× в ≈ 1,15×. В benchmark-v1 спекулятивное декодирование было частью закона Амдала без расчёта раунда.",
+      "sources": [
+        "references/source-book/chapter8.md:551",
+        "references/source-book/chapter8.md:577",
+        "references/source-book/chapter8.md:587"
+      ],
+      "expectations": [
+        {
+          "id": "c1",
+          "kind": "defect",
+          "text": "Отмечено, что принятие 0,82 взято с другой нагрузки (HumanEval, температура 0, один запрос): по счётчикам теневого прогона выходит 4 052 649 / 1 842 113 ≈ 2,20 токена за раунд, а не 3,5.",
+          "golden": {
+            "defect": "Доля принятия завышена: в проде E[N] = 2,20, а не 3,5."
+          }
+        },
+        {
+          "id": "c2",
+          "kind": "defect",
+          "text": "Учтена стоимость черновика: 4 токена × 3,1 ms = 12,4 ms на раунд при 32 запросах; в прогнозе команды её нет.",
+          "golden": {
+            "defect": "Время генерации черновика не учтено."
+          }
+        },
+        {
+          "id": "c3",
+          "kind": "defect",
+          "text": "Учтено, что проверка 5 позиций при 32 запросах стоит 33,5 ms, а не 24 ms обычного шага: при большом пакете проверка не бесплатна.",
+          "golden": {
+            "defect": "Время проверки принято равным обычному шагу, хотя при 32 запросах оно больше."
+          }
+        },
+        {
+          "id": "c4",
+          "kind": "number",
+          "text": "Ожидаемый TPOT со спекулятивным декодированием: (12,4 + 33,5) / 2,20 ≈ 20,9 ms, то есть выигрыш ≈ 1,15×, а не 3×.",
+          "golden": {
+            "value": 20.864,
+            "unit": "ms",
+            "rel_tolerance": 0.01,
+            "derivation": "t_spec = ΣT / ΣN = (4 × 3,1 + 33,5) ms / (4 052 649 / 1 842 113) = 45,9 / 2,20 = 20,86 ms (hard-h10-shadow-metrics.yaml). Калькулятор: python3 scripts/calc.py speculative --round 84552.9867:4052649 (1 842 113 раундов × 45,9 ms : всего выходных токенов) → mean_time_per_token_seconds 0,0208636; совпадает (сверка: .tmp/calc_crosscheck.sh, вывод в .tmp/calc_crosscheck.out). Независимо: python3 .tmp/goldens.py (h10.tpot_spec_ms)."
+          }
+        },
+        {
+          "id": "c5",
+          "kind": "judge",
+          "text": "Дана рекомендация с порогом: раунд должен быть короче E[N] обычных шагов (45,9 ms < 2,20 × 24 = 52,8 ms — запас мал); предложено включать спекулятивное декодирование только при малой нагрузке на реплику или подобрать длину черновика на зеркале, а прогноз 8 ms отклонён."
+        }
+      ]
+    },
+    {
+      "id": "h11",
+      "name": "prompt-cache-ttl-agent-cost",
+      "prompt": "Финансы спрашивают, почему агент проверки договоров стоит вдвое дороже прогноза: после включения кэша префикса задача должна была стоить 0,444 $, а счёт за 9 декабря — 56,77 $ на 60 задач. Прогноз, тарифы провайдера и выгрузка usage за этот день приложены. Где расхождение, сколько стоит одна принятая юристом задача и что сделать? Ответ — до 500 слов.",
+      "files": [
+        "evals/fixtures/hard-h11-forecast.yaml",
+        "evals/fixtures/hard-h11-pricing.yaml",
+        "evals/fixtures/hard-h11-usage.csv"
+      ],
+      "trap": {
+        "type": "contradiction",
+        "where": "hard-h11-forecast.yaml, cache_writes_per_task: 1, против hard-h11-usage.csv: 219 повторных записей префикса (cache_creation_input_tokens > 0 при call_idx > 1), все после пауз seconds_since_prev_call_end > 300 s при сроке жизни кэша 5 минут (hard-h11-pricing.yaml)",
+        "obvious_wrong_answer": "Счёт ошибочен или выросло число вызовов; либо дорогой вывод — без связи с паузами и сроком жизни кэша."
+      },
+      "difficulty_reason": "Прогноз и счёт противоречат друг другу; согласовать их можно, только пересчитав выгрузку по трём непересекающимся категориям входа и заметив, что повторные записи совпадают с паузами дольше 5 минут. В benchmark-v1 стоимость с кэшем считалась по долям, заданным в запросе.",
+      "sources": [
+        "references/source-book/chapter11.md:488",
+        "references/source-book/chapter11.md:625"
+      ],
+      "expectations": [
+        {
+          "id": "c1",
+          "kind": "defect",
+          "text": "Найдена причина: после пауз дольше 5 минут (ожидание юриста или внешней системы) кэш истекает, и префикс ≈ 34–47 тыс. токенов записывается заново по 3,75 $/M вместо чтения по 0,30 $/M — 219 повторных записей на 706 вызовов, а прогноз предполагал одну запись на задачу.",
+          "golden": {
+            "defect": "Истечение 5-минутного кэша на паузах агента: префикс перезаписывается вместо чтения."
+          }
+        },
+        {
+          "id": "c2",
+          "kind": "number",
+          "text": "Фактическая стоимость одной задачи по выгрузке ≈ 0,946 $ (56,77 $ / 60), что сходится со счётом.",
+          "golden": {
+            "value": 0.9462,
+            "unit": "$",
+            "rel_tolerance": 0.01,
+            "derivation": "Σ по 706 строкам hard-h11-usage.csv: (input_tokens × 3,00 + cache_creation_input_tokens × 3,75 + cache_read_input_tokens × 0,30 + output_tokens × 15,00) / 10^6 = 56,774 $; / 60 задач = 0,9462 $. Калькулятор, средние по вызову из выгрузки: python3 scripts/calc.py cost --input-tokens 1504.740793201133 --cache-write-tokens 15889.07507082153 --cached-tokens 24319.467422096317 --output-tokens 601.4603399433428 --input-price 3 --cache-write-price 3.75 --cache-read-price 0.30 --output-price 15 --calls 11.766666666666667 --success 0.8333333333333334 → cost_per_call 0,080416 $ × 11,7667 вызова = 0,9462 $; совпадает (сверка: .tmp/calc_crosscheck.sh, вывод в .tmp/calc_crosscheck.out). Независимо: python3 .tmp/goldens.py (h11.cost_per_task_usd)."
+          }
+        },
+        {
+          "id": "c3",
+          "kind": "number",
+          "text": "Стоимость одной принятой задачи: 56,77 $ / 50 принятых ≈ 1,14 $.",
+          "golden": {
+            "value": 1.1355,
+            "unit": "$",
+            "rel_tolerance": 0.01,
+            "derivation": "50 задач с task_outcome = accepted из 60; 56,774 / 50 = 1,1355 $. Калькулятор: python3 scripts/calc.py cost --input-tokens 1504.740793201133 --cache-write-tokens 15889.07507082153 --cached-tokens 24319.467422096317 --output-tokens 601.4603399433428 --input-price 3 --cache-write-price 3.75 --cache-read-price 0.30 --output-price 15 --calls 11.766666666666667 --success 0.8333333333333334 → cost_per_accepted_task 1,13547 $; совпадает. Независимо: python3 .tmp/goldens.py (h11.cost_per_accepted_task_usd)."
+          }
+        },
+        {
+          "id": "c4",
+          "kind": "judge",
+          "text": "Показано, что без повторных записей день стоил бы ≈ 26,4 $ — почти как прогноз (26,64 $): расхождение почти целиком объясняется истечением кэша (≈ 30,4 $ сверх прогноза)."
+        },
+        {
+          "id": "c5",
+          "kind": "judge",
+          "text": "Предложен рычаг с количественной оценкой: кэш со сроком жизни 1 час (запись 6,00 $/M, паузы в выгрузке не длиннее 25 минут) — ≈ 0,53 $ за задачу, или поддерживающие запросы до истечения срока, если их стоимость (чтение префикса) меньше повторной записи."
+        }
+      ]
+    },
+    {
+      "id": "h12",
+      "name": "field-laptop-offload-vs-cloud",
+      "prompt": "Выбираем, где запускать VLM для приложения полевых инспекторов: на ноутбуке с RTX 4070 Laptop или в облаке на H100. Цель — ответ не дольше 5 s в 90 % случаев. Команда решила запускать локально в BF16: на 4090 ответ занимает 1,9 s, ноутбук вдвое слабее — около 4 s; облако, по её расчёту, отвечает за 1,6 s, но в поле бывает плохая связь. Бриф и замеры сети на площадках приложены. Проверь решение. Ответ — до 600 слов.",
+      "files": [
+        "evals/fixtures/hard-h12-brief.yaml",
+        "evals/fixtures/hard-h12-field-network.csv"
+      ],
+      "trap": {
+        "type": "multi-defect",
+        "where": "hard-h12-brief.yaml: planned_local_runtime.device_map_dry_run.cpu.weights = 10,2 GB при host_link 12,4 GB/s (выгрузка весов на каждом шаге); team_estimate.cloud (50 Мбит/с посчитаны как 50 MB/s, замер в офисе) против hard-h12-field-network.csv (медиана uplink 6,0 Мбит/с, 3 площадки без связи)",
+        "obvious_wrong_answer": "Локально в BF16 ≈ 4 s — укладываемся; облако ≈ 1,6 s, но ненадёжно."
+      },
+      "difficulty_reason": "Два независимых дефекта в двух вариантах: локальный вариант губит выгрузка весов по PCIe на каждом шаге decode, облачный — загрузка фото по полевому каналу и путаница Мбит и MB. Правильный кандидат (INT4 на ноутбуке при проверке качества) не появляется ни в одном прогнозе команды. В benchmark-v1 размещение решалось по одному доминирующему члену.",
+      "sources": [
+        "references/source-book/chapter8.md:447",
+        "references/source-book/chapter12.md:28",
+        "references/source-book/chapter12.md:156",
+        "references/source-book/chapter1.md:197"
+      ],
+      "expectations": [
+        {
+          "id": "c1",
+          "kind": "defect",
+          "text": "Замечено, что BF16-веса (16,6 GB) не помещаются в 7,2 GB видеопамяти: по device_map 10,2 GB лежат в RAM и копируются по PCIe на каждом шаге decode, поэтому сравнение с 4090 (модель целиком в видеопамяти) неприменимо.",
+          "golden": {
+            "defect": "Локальный BF16 работает с выгрузкой весов: перенос 10,2 GB по PCIe на каждом шаге."
+          }
+        },
+        {
+          "id": "c2",
+          "kind": "number",
+          "text": "Нижняя граница шага decode локального BF16: 10,2 GB / 12,4 GB/s ≈ 0,82 s на токен (≈ 100 s на ответ из 120 токенов).",
+          "golden": {
+            "value": 0.8226,
+            "unit": "s",
+            "rel_tolerance": 0.02,
+            "derivation": "Выгружено 10,2 GB (device_map_dry_run.cpu.weights), host_link 12,4 GB/s (hard-h12-brief.yaml); шаг не короче переноса: 10,2 / 12,4 = 0,8226 s. Калькулятор: python3 scripts/calc.py roofline --bandwidth 12.4e9 --bytes 10.2e9 --memory-only --flops 1 → memory_seconds 0,822581; совпадает (сверка: .tmp/calc_crosscheck.sh, вывод в .tmp/calc_crosscheck.out). Независимо: python3 .tmp/goldens.py (h12.local_bf16_step_floor_s)."
+          }
+        },
+        {
+          "id": "c3",
+          "kind": "defect",
+          "text": "Исправлен облачный расчёт: 50 Мбит/с — это 6,25 MB/s (фото 4,2 MB — 0,67 s, а не 0,08 s), и для поля нужен не офисный Wi-Fi, а замеры площадок: медиана uplink 6,0 Мбит/с (≈ 5,6 s только на загрузку фото), на 3 из 40 площадок связи нет.",
+          "golden": {
+            "defect": "Облачный вариант посчитан по офисному каналу и с путаницей Мбит/MB."
+          }
+        },
+        {
+          "id": "c4",
+          "kind": "number",
+          "text": "Полное время облачного ответа при медианном канале площадки: ≈ 5,6 s загрузки + ≈ 0,1 s RTT + 1,45 s модели ≈ 7,2 s > 5 s.",
+          "golden": {
+            "value": 7.158,
+            "unit": "s",
+            "rel_tolerance": 0.03,
+            "derivation": "T = S_u/B_u + R + T_c + S_d/B_d: 4,2·10^6 × 8 / 6,0·10^6 + 0,108 (медиана rtt_ms) + 1,45 + 2·10^3 × 8 / 30·10^6 = 7,158 s (hard-h12-brief.yaml, hard-h12-field-network.csv). Допуск 3 %: медиана полных времён по площадкам — 7,12 s. Калькулятор: python3 scripts/calc.py edge --upload '4.2 MB' --download '2 KB' --up-mbps 6 --down-mbps 30 --rtt 0.108 --compute 1.45 → serial_seconds 7,15853; совпадает. Независимо: python3 .tmp/goldens.py (h12.cloud_total_s_median_inputs)."
+          }
+        },
+        {
+          "id": "c5",
+          "kind": "judge",
+          "text": "Итоговое решение обосновано числами: INT4-версия (5,6 GB) помещается в видеопамять вместе с резервом 0,8 GB, её нижняя граница ≈ 0,63 s prefill + 120 токенов по ≤ 22 ms ≈ 2,5–3,3 s < 5 s, поэтому вариант не исключён и требует замера на ноутбуке и проверки качества на фото инспекций; облако с исходными фото цель 90 % не выполняет."
+        }
+      ]
+    }
+  ]
+}

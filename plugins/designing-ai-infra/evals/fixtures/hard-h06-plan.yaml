@@ -1,0 +1,53 @@
+# План дообучения Llama-3.3-70B на корпусе юридических текстов
+# Версия 3, 2026-12-12. Срок: результат нужен через 60 часов после старта.
+
+model:
+  name: Llama-3.3-70B
+  parameters: 70553706496
+  layers: 80
+
+data:
+  tokens_total: 100.0e9
+  sequence_length: 8192
+  global_batch_sequences: 1024
+
+cluster:
+  nodes: 64
+  gpus: 512                      # HGX H100 SXM 80 GB
+  bf16_dense_peak_per_gpu: 989.4 TFLOP/s
+  checkpoint_storage_write: 25 GB/s   # суммарно на кластер
+  job_interruptions: в среднем одно прерывание задания на 512 GPU раз в 16 часов (журнал прошлых запусков)
+  restart_time: 15 минут         # от сбоя до продолжения обучения
+
+parallelism:
+  tensor: 4
+  pipeline: 4
+  data: 32
+  schedule: 1F1B
+  micro_batch_sequences: 2
+  optimizer: Adam, смешанная точность (BF16 веса и градиенты, FP32 master и моменты)
+  sharding: ZeRO-1 (распределённый оптимизатор) по группе DP
+
+memory_per_gpu:                  # расчёт команды
+  model_state_formula: "16 B x N_gpu / DP"
+  n_gpu: "N / (TP x PP) = 4.41e9"
+  model_state: "16 x 4.41e9 / 32 = 2.2 GB"
+  activations_mb2: "59.0 GB"     # 2 x 29.5 GB, замер на тестовом запуске, см. hard-h06-megatron.log
+  runtime_and_nccl_buffers: "5.0 GB"
+  total: "66.2 GB < 80 GB"
+
+step_time:                       # расчёт команды
+  flops_per_step: "6 x N x 1024 x 8192 = 3.551e18"
+  mfu: 0.45                      # из отчёта о прошлом запуске на 512 GPU без конвейера (TP8 + FSDP)
+  step_s: "3.551e18 / (512 x 989.4e12 x 0.45) = 15.6 s"
+  pipeline_bubble: "1F1B, пузырь не учитываем"
+  steps: "100e9 / (1024 x 8192) = 11921"
+  total_h: "11921 x 15.6 s = 51.6 h"
+
+checkpoint:                      # расчёт команды
+  content: веса модели BF16
+  size: "2 B x 70.55e9 = 141.1 GB"
+  save_time: "141.1 GB / 25 GB/s = 5.6 s"
+  interval: "sqrt(2 x 5.6 s x 16 h) = 13.4 min"
+
+verdict_of_team: "51.6 h + потери на сбои (~3 %) = ~53 h, укладываемся в 60 h"

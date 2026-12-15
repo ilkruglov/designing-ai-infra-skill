@@ -1,0 +1,32 @@
+# Теневой прогон спекулятивного декодирования на зеркале продового трафика
+# 2026-12-12 14:00-15:00, кластер serve-a, реплика shadow-1 (1 x H200 SXM), SGLang 0.4.9
+
+target_model: Qwen3-32B, BF16
+draft_model: Qwen3-1.7B, BF16
+draft_tokens_per_round: 4
+traffic:
+  source: зеркало запросов ассистента для операторов (диалоги, письма, немного кода)
+  temperature: 0.7
+  top_p: 0.9
+  running_requests_mean: 32
+  context_tokens_mean: 4100
+
+engine_counters_1h:
+  spec_rounds_total: 1842113
+  draft_tokens_proposed_total: 7368452
+  draft_tokens_accepted_total: 2210536
+  output_tokens_total: 4052649
+  accepted_at_least_k:          # доля раундов, в которых принято не меньше k токенов черновика
+    k1: 0.62
+    k2: 0.34
+    k3: 0.16
+    k4: 0.08
+
+step_timings_ms:                # медиана, при 32 одновременных запросах
+  plain_decode_step: 24.0       # реплика без спекулятивного декодирования, тот же трафик
+  draft_step: 3.1               # один токен черновика для всего пакета
+  verify_step: 33.5             # проверка 5 позиций для всего пакета
+
+team_plan: >
+  По оффлайн-отчёту принятие 0,82 и 3,5 токена за раунд, значит TPOT в проде
+  упадёт втрое: с 24 до ~8 ms. Хотим включить на всех репликах в пятницу.

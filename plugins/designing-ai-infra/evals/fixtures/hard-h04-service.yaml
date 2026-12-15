@@ -1,0 +1,27 @@
+# Сервис support-copilot: состав и замеры мощности
+service: support-copilot
+model: Qwen3-8B, BF16 (без изменений с октября)
+replicas: 2                      # по одной H100 SXM 80 GB на реплику
+router: round-robin
+engine:
+  name: vLLM
+  enable_prefix_caching: true
+  chunked_prefill: true
+  max_num_batched_tokens: 8192
+gateway:
+  max_queue_per_replica: 256     # сверх лимита — ответ 429
+  client_timeout_s: 60           # клиент обрывает запрос без первого токена через 60 s
+
+capacity_test:                   # нагрузочный тест 2026-11-27, реальная смесь запросов, prefix cache выключен
+  prefill_tokens_per_s_per_replica: 26000   # при одновременном decode; TTFT p95 < 1 s до 85 % этой величины
+  decode_tokens_per_s_per_replica: 2900
+
+slo:
+  ttft_p95_s: 1.5
+
+request_shape:                   # по журналу шлюза, средние за 2026-12-13 и 2026-12-14
+  system_prompt_and_tools_tokens:
+    before_2_14: 11180
+    since_2_14: 11835
+  dialog_tokens_mean: 815
+  output_tokens_mean: 190

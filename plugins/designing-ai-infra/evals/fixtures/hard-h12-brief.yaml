@@ -1,0 +1,55 @@
+# Где запускать модель для приложения полевых инспекторов
+# Бриф команды field-inspect, 2026-12-11
+
+task: инспектор фотографирует узел оборудования, модель описывает дефекты и заполняет черновик акта
+target: ответ не дольше 5 s в 90 % случаев
+
+model:
+  name: VLM-8B (внутренняя, на базе открытой 7B-модели с кодировщиком изображений)
+  parameters_total: 8.3e9            # из них кодировщик изображений 0.68e9
+  checkpoints:
+    bf16: 16.6 GB
+    awq_int4: 5.6 GB                 # кодировщик изображений и эмбеддинги в FP16
+  request:
+    image_tokens: 1280
+    prompt_tokens: 300
+    output_tokens_mean: 120
+    prefill_flops: 2.9e13            # кодировщик изображения + prefill языковой части
+
+photo:
+  source: камера планшета инспектора, JPEG
+  size_mean: 4.2 MB
+
+devices:
+  field_laptop:
+    gpu: RTX 4070 Laptop GPU
+    vram: 8 GB GDDR6, 256 GB/s
+    vram_available_to_app: 7.2 GB    # после ОС и вывода на экран
+    fp16_tensor_dense_peak: 46 TFLOP/s
+    host_link: PCIe 4.0 x8, host->device 12.4 GB/s (bandwidthTest, pinned memory)
+    ram: 32 GB DDR5
+  test_bench:
+    gpu: RTX 4090 24 GB, 1008 GB/s
+    bf16_answer_s_measured: 1.9      # модель целиком в видеопамяти, 120 выходных токенов
+  cloud:
+    gpu: H100 SXM, модель в BF16
+    model_time_s_measured: 1.45      # prefill 0.13 s + 120 токенов по 11 ms, без очереди
+    response_size: 2 KB
+
+planned_local_runtime:
+  engine: 'transformers 4.57 + accelerate, device_map=auto, max_memory={0: "7.2GB", "cpu": "24GB"}'
+  offload_mode: веса, не поместившиеся в видеопамять, лежат в RAM и копируются на GPU перед использованием слоя (с предвыборкой следующего слоя)
+  device_map_dry_run:                # infer_auto_device_map для bf16, 2026-12-10
+    gpu0:
+      modules: visual, embed_tokens, layers 0-8
+      weights: 6.4 GB
+    cpu:
+      modules: layers 9-27, norm, lm_head
+      weights: 10.2 GB
+    gpu0_reserve_for_kv_and_activations: 0.8 GB
+
+team_estimate:
+  local: "4090 отвечает за 1.9 s, ноутбук примерно вдвое слабее — около 4 s, укладываемся"
+  cloud: "фото 4.2 MB по каналу 50 Мбит/с — 0.08 s, плюс 1.45 s модели, итого ~1.6 s; но в поле связь бывает плохая"
+  network_measured_at: офис, Wi-Fi 50 Мбит/с
+  decision: "запускаем локально в bf16, облако не нужно"

@@ -1,0 +1,27 @@
+INFO 12-08 09:14:02 [__init__.py:244] Automatically detected platform cuda.
+INFO 12-08 09:14:05 [api_server.py:1395] vLLM API server version 0.9.2
+INFO 12-08 09:14:05 [cli_args.py:325] non-default args: {'host': '0.0.0.0', 'port': 8000, 'model': '/models/llama-3.3-70b-instruct-fp8-dynamic', 'served_model_name': ['contract-qa'], 'max_model_len': 16384, 'gpu_memory_utilization': 0.92, 'max_num_seqs': 32, 'disable_log_requests': True}
+INFO 12-08 09:14:19 [config.py:841] This model supports multiple tasks: {'classify', 'reward', 'embed', 'generate'}. Defaulting to 'generate'.
+INFO 12-08 09:14:19 [config.py:1472] Using max model len 16384
+INFO 12-08 09:14:20 [config.py:2285] Chunked prefill is enabled with max_num_batched_tokens=8192.
+INFO 12-08 09:14:31 [core.py:526] Waiting for init message from front-end.
+INFO 12-08 09:14:31 [core.py:69] Initializing a V1 LLM engine (v0.9.2) with config: model='/models/llama-3.3-70b-instruct-fp8-dynamic', speculative_config=None, tokenizer='/models/llama-3.3-70b-instruct-fp8-dynamic', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, override_neuron_config={}, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=16384, download_dir=None, load_format=LoadFormat.AUTO, tensor_parallel_size=1, pipeline_parallel_size=1, disable_custom_all_reduce=False, quantization=compressed-tensors, enforce_eager=False, kv_cache_dtype=auto, device_config=cuda, decoding_config=DecodingConfig(backend='auto', disable_fallback=False, disable_any_whitespace=False, disable_additional_properties=False, reasoning_backend=''), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None), seed=0, served_model_name=contract-qa, num_scheduler_steps=1, multi_step_stream_outputs=True, enable_prefix_caching=False, chunked_prefill_enabled=True, use_async_output_proc=True, pooler_config=None, compilation_config={"level":3,"cudagraph_mode":"PIECEWISE","max_capture_size":512}
+INFO 12-08 09:14:33 [parallel_state.py:1076] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, TP rank 0, EP rank 0
+INFO 12-08 09:14:33 [topk_topp_sampler.py:49] Using FlashInfer for top-p & top-k sampling.
+INFO 12-08 09:14:33 [gpu_model_runner.py:1770] Starting to load model /models/llama-3.3-70b-instruct-fp8-dynamic...
+INFO 12-08 09:14:34 [gpu_model_runner.py:1775] Loading model from scratch...
+INFO 12-08 09:14:34 [cuda.py:270] Using Flash Attention backend on V1 engine.
+INFO 12-08 09:15:12 [default_loader.py:272] Loading weights took 38.62 seconds
+INFO 12-08 09:15:15 [gpu_model_runner.py:1801] Model loading took 67.6943 GiB and 41.27 seconds
+INFO 12-08 09:15:26 [backends.py:508] Using cache directory: /root/.cache/vllm/torch_compile_cache/6b1f0e3a2c/rank_0_0/backbone for vLLM's torch.compile
+INFO 12-08 09:15:26 [backends.py:519] Dynamo bytecode transform time: 9.84 s
+INFO 12-08 09:15:37 [backends.py:155] Directly load the compiled graph(s) for shape None from the cache, took 10.11 s
+INFO 12-08 09:15:38 [monitor.py:34] torch.compile takes 19.95 s in total
+INFO 12-08 09:15:41 [gpu_worker.py:232] Available KV cache memory: 55.51 GiB
+INFO 12-08 09:15:41 [kv_cache_utils.py:716] GPU KV cache size: 181,888 tokens
+INFO 12-08 09:15:41 [kv_cache_utils.py:720] Maximum concurrency for 16,384 tokens per request: 11.10x
+INFO 12-08 09:15:59 [gpu_model_runner.py:2326] Graph capturing finished in 18 secs, took 0.98 GiB
+INFO 12-08 09:15:59 [core.py:172] init engine (profile, create kv cache, warmup model) took 44.27 seconds
+INFO 12-08 09:16:00 [loggers.py:137] Engine 000: vllm cache_config_info with initialization after num_gpu_blocks is: 11368
+INFO 12-08 09:16:00 [api_server.py:1457] Starting vLLM API server 0 on http://0.0.0.0:8000
+INFO 12-08 09:16:00 [launcher.py:29] Available routes are: /v1/chat/completions, /v1/completions, /metrics, /health

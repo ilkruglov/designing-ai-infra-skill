@@ -1,0 +1,23 @@
+# Шлюз b2b-assistant: маршрутизация и мощность реплик
+# Выгрузка конфигурации 2026-12-15
+
+model: Qwen3-8B, BF16
+replicas: [r0, r1, r2, r3, r4, r5, r6, r7]   # по одной H100 SXM на реплику, vLLM 0.9.2
+routing:
+  policy: consistent_hash
+  hash_key: tenant_id            # один арендатор — одна реплика: его системный промпт и база знаний остаются в prefix cache
+  virtual_nodes_per_replica: 64
+  spill_over: false
+  max_queue_per_replica: 0       # 0 — без ограничения
+client_timeout_s: 45
+
+capacity_test:                   # нагрузочный тест одной реплики 2026-12-02, смесь запросов пикового часа, prefix cache включён
+  max_sustained_rps_per_replica: 6.0
+  ttft_p95_s_at_85pct_of_max: 0.9
+
+peak_hour_2026_12_15:
+  arrivals_rps_total: 36.0
+  cluster_capacity_rps: 48.0      # 8 x 6.0
+  gpu_busy_mean: 0.70
+  ttft_p95_s_cluster: 44.8
+  client_timeouts_per_5min_cluster: 690

@@ -1,0 +1,21 @@
+# Прогноз стоимости агента contract-review после включения кэша префикса
+# Подготовлено 2026-11-24, утверждено финансовым отделом
+
+assumptions:
+  calls_per_task: 12
+  cached_prefix_tokens: 40000          # системный промпт + описания инструментов + договор
+  new_input_tokens_per_call: 1500
+  output_tokens_per_call: 600
+  cache_writes_per_task: 1             # префикс записывается первым вызовом, дальше только чтения
+  ttl: 5m
+  tasks_per_day: 60
+
+calculation:
+  first_call: "40000 x 3.75 + 1500 x 3.00 + 600 x 15.00 = 0.1635 $"
+  next_calls: "11 x (40000 x 0.30 + 1500 x 3.00 + 600 x 15.00) = 11 x 0.0255 = 0.2805 $"
+  per_task: 0.444 $
+  per_day: 26.64 $
+
+actual:
+  invoice_2026_12_09_usd: 56.77          # счёт провайдера за 9 декабря; выгрузка usage за этот день — hard-h11-usage.csv
+  tasks_2026_12_09: 60

@@ -1,0 +1,49 @@
+# Профиль шага decode: сервис code-review-agent
+# Снят 2026-12-11, Nsight Systems, 200 шагов decode в установившемся режиме
+
+model:
+  name: Qwen3-14B
+  config: hard-h03-config.json
+  weights: BF16
+  kv_cache_dtype: bfloat16
+
+hardware:
+  gpu: 1 x H200 SXM 141 GB
+  hbm_bandwidth: 4.8 TB/s
+  bf16_dense_tensor_peak: 989.5 TFLOP/s
+
+engine:
+  name: SGLang 0.4.9
+  cuda_graphs: true
+  attention_backend: flashinfer
+  tensor_parallel_size: 1
+
+batch_during_profile:
+  running_requests: 24
+  context_tokens_per_request_mean: 20480      # агент держит в контексте дифф и файлы
+  context_tokens_total_in_batch: 491520
+  new_tokens_per_step: 24
+
+step_summary_ms:                 # среднее на один шаг decode
+  tpot_client_observed: 27.1
+  gpu_busy: 26.8
+  host_gaps_between_graph_launches: 0.2
+
+kernels_per_step:                # суммарное время ядер одного шага, ms
+  - name: BatchDecodeWithPagedKVCacheKernel (attention, 40 вызовов)
+    time_ms: 18.9
+  - name: sm90_xmma_gemm_bf16bf16 (qkv_proj, o_proj, gate_up_proj, down_proj, lm_head; 161 вызов)
+    time_ms: 7.1
+  - name: fused_add_rmsnorm, rotary_embedding, silu_and_mul
+    time_ms: 0.6
+  - name: top_k_top_p_sampling
+    time_ms: 0.2
+
+counters_from_ncu_attention_kernel:
+  sm_active_cycles_pct: 97
+  tensor_pipe_active_pct: 2.1
+
+team_note: >
+  Attention занимает 70 % шага и загружает tensor cores всего на ~2 %:
+  ядро явно неэффективно. План: написать своё ядро attention с другим
+  тайлингом, ожидаем ускорения attention в 3-4 раза и TPOT около 13 ms.

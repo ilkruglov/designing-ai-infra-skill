@@ -1,0 +1,32 @@
+[2026-12-11 22:41:07] using world size: 64, data-parallel size: 4, context-parallel size: 1, tensor-model-parallel size: 4, pipeline-model-parallel size: 4
+[2026-12-11 22:41:07] using torch.bfloat16 for parameters ...
+[2026-12-11 22:41:07] ------------------------ arguments ------------------------
+[2026-12-11 22:41:07]   micro_batch_size ................................ 1
+[2026-12-11 22:41:07]   global_batch_size ............................... 64
+[2026-12-11 22:41:07]   seq_length ...................................... 8192
+[2026-12-11 22:41:07]   num_layers ...................................... 80
+[2026-12-11 22:41:07]   hidden_size ..................................... 8192
+[2026-12-11 22:41:07]   ffn_hidden_size ................................. 28672
+[2026-12-11 22:41:07]   num_attention_heads ............................. 64
+[2026-12-11 22:41:07]   num_query_groups ................................ 8
+[2026-12-11 22:41:07]   padded_vocab_size ............................... 128256
+[2026-12-11 22:41:07]   recompute_granularity ........................... selective
+[2026-12-11 22:41:07]   sequence_parallel ............................... True
+[2026-12-11 22:41:07]   use_distributed_optimizer ....................... True
+[2026-12-11 22:41:07]   bf16 ............................................ True
+[2026-12-11 22:41:07]   overlap_grad_reduce ............................. True
+[2026-12-11 22:41:07]   overlap_param_gather ............................ True
+[2026-12-11 22:41:07]   untie_embeddings_and_output_weights ............. True
+[2026-12-11 22:41:07] -------------------- end of arguments ---------------------
+[2026-12-11 22:41:52] building GPT model ...
+[2026-12-11 22:41:58]  > number of parameters on (tensor, pipeline) model parallel rank (0, 0): 4541186048
+[2026-12-11 22:41:58]  > number of parameters on (tensor, pipeline) model parallel rank (0, 1): 4278517760
+[2026-12-11 22:41:58]  > number of parameters on (tensor, pipeline) model parallel rank (0, 2): 4278517760
+[2026-12-11 22:41:58]  > number of parameters on (tensor, pipeline) model parallel rank (0, 3): 4541194240
+[2026-12-11 22:42:31] [after model, optimizer, and learning rate scheduler are built] datetime: 2026-12-11 22:42:31
+[2026-12-11 22:44:04]  iteration       10/      40 | elapsed time per iteration (ms): 9262.8 | learning rate: 1.000E-05 | global batch size:    64 | lm loss: 1.912307E+00 | grad norm: 0.871 |
+[2026-12-11 22:44:04] [Rank 0] (after 10 iterations) memory (MB) | allocated: 30318.42 | max allocated: 58451.77 | reserved: 60212.00 | max reserved: 60212.00
+[2026-12-11 22:45:37]  iteration       20/      40 | elapsed time per iteration (ms): 9247.1 | learning rate: 1.000E-05 | global batch size:    64 | lm loss: 1.887455E+00 | grad norm: 0.802 |
+[2026-12-11 22:47:09]  iteration       30/      40 | elapsed time per iteration (ms): 9251.6 | learning rate: 1.000E-05 | global batch size:    64 | lm loss: 1.871129E+00 | grad norm: 0.795 |
+[2026-12-11 22:48:42]  iteration       40/      40 | elapsed time per iteration (ms): 9248.9 | learning rate: 1.000E-05 | global batch size:    64 | lm loss: 1.862004E+00 | grad norm: 0.788 |
+[2026-12-11 22:48:43] peak activation memory per GPU, pipeline rank 0 (1F1B, micro batch 1): 29.5 GB

@@ -1,0 +1,27 @@
+# Предобучение pretrain-34b-v2: план сохранения checkpoint
+# Составлено 2026-12-14, старт задания 2026-12-20
+
+job: pretrain-34b-v2
+cluster:
+  name: train-c
+  nodes: 96                      # HGX H100, 768 GPU, те же узлы, что у pretrain-30b-v1
+  storage: Lustre, запись checkpoint ~10.5 GB/s суммарно
+planned_duration_days: 30
+
+model:
+  parameters: 34.0e9
+
+checkpoint:
+  content: веса BF16 + master-копия FP32 + два момента Adam (14 B на параметр, 476 GB)
+  mode: синхронный, обучение стоит до конца записи и фиксации
+  trial_saves_s: [44.8, 45.6, 44.9, 45.3, 45.1]   # пробные сохранения 2026-12-01
+
+reliability:
+  source: паспорт поставщика серверов (HGX H100, ред. 2026-03)
+  node_mtbf_hours: 25000
+  history: журнал инцидентов pretrain-30b-v1 за 21 день приложен (hard-h07-incidents.jsonl)
+
+team_calculation:
+  job_mtbf_hours: "25000 / 96 = 260 h"
+  optimal_interval: "sqrt(2 x 45 s x 260 h) = 2.55 h, берём каждые 2.5 h"
+  expected_overhead: "45 s / 2.5 h + 2.5 h / 2 / 260 h ~ 1 %"

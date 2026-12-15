@@ -1,0 +1,35 @@
+# Регламент развёртывания сервиса contract-qa, редакция 7 (2026-11-20)
+# Владелец: команда платформы инференса
+
+service: contract-qa
+model:
+  name: Llama-3.3-70B-Instruct-FP8-dynamic
+  config: hard-h02-config.json
+  weights: FP8 (линейные слои), эмбеддинги и lm_head в BF16
+hardware: 1 x H200 SXM 141 GB на реплику
+replicas: 6
+
+engine:
+  name: vLLM
+  version: 0.9.2           # после переезда на кластер B; на кластере A была 0.8.5
+  flags:
+    --tensor-parallel-size: 1
+    --gpu-memory-utilization: 0.92
+    --kv-cache-dtype: fp8
+    --max-model-len: 16384
+    --max-num-seqs: 32
+    --enable-prefix-caching: false
+
+workload:
+  session_input_tokens: 11000      # договор + вопрос
+  session_output_tokens_max: 1000
+
+capacity_plan:                     # расчёт при вводе в эксплуатацию на кластере A
+  kv_bytes_per_token: 163840       # 80 слоёв x 8 KV-голов x 128 x 2 (K и V) x 1 B
+  kv_pool_per_replica: 55.5 GiB
+  max_concurrent_sessions: 30
+  router_limit_per_replica: 28     # запас 2 сессии
+
+migration_notes:
+  - 2026-12-08 развёрнуты 6 реплик на кластере B (новые образы, новый чарт Helm)
+  - 2026-12-08 вечером первые жалобы на рост TTFT в пиковые часы

@@ -1,0 +1,40 @@
+# Бриф: аналитический агент на собственных серверах
+# Подготовил: команда платформы инференса, 2026-12-10
+
+service: analyst-agent
+model:
+  name: Qwen3-235B-A22B-Instruct-2507-FP8
+  config: hard-h01-config.json
+  weights: FP8 e4m3, блочные масштабы 128x128
+
+workload:
+  concurrent_sessions_target: 160      # одновременно открытых сессий в рабочие часы
+  session_input_tokens_max: 30000      # документы аналитика + история
+  session_output_tokens_max: 2000
+  shared_prefix: нет                   # у каждого аналитика свой набор документов
+  slo:
+    ttft_p95_s: 6
+    tpot_p95_ms: 60
+
+hardware:
+  server: HGX H100 (8 x H100 SXM 80 GB, NVLink 4 + NVSwitch)
+  hbm_bandwidth_per_gpu: 3.35 TB/s
+  servers_available: 8
+
+engine:
+  name: vLLM 0.9.2
+  tensor_parallel_size: 8              # одна реплика на сервер
+  gpu_memory_utilization: 0.90
+  kv_cache_dtype: auto                 # = dtype модели, bfloat16
+  block_size: 16
+  max_model_len: 32768
+  enable_prefix_caching: false
+
+trial_launch:                          # пробный запуск на одном сервере, 2026-12-09
+  memory_per_gpu_seen_by_engine: 85.0 GB
+  engine_budget_per_gpu: 76.5 GB       # 0.90 x 85.0 GB
+  weights_per_gpu_after_load: 29.6 GB
+  activations_and_cuda_graphs_peak_per_gpu: 4.2 GB   # профилирование при max_num_batched_tokens 8192
+  smoke_test: 20 запросов по 30K входа прошли, TTFT p50 2.9 s, TPOT p50 31 ms
+
+question_from_procurement: сколько серверов заказывать под 160 одновременных сессий

@@ -1,0 +1,22 @@
+# Профиль шага обучения: дообучение Llama-3.2-3B на диалогах поддержки
+# Nsight Systems, 2026-12-13, шаги 400-420, сервер trn-h17
+
+job:
+  model: Llama-3.2-3B
+  parameters: 3212749824
+  method: полное дообучение, PyTorch DDP на 8 x H100 SXM одного сервера
+  gradients_dtype: bfloat16
+  gradient_accumulation_micro_batches: 8
+  gradient_sync: один ncclAllReduce по плоскому буферу всех градиентов после обратного прохода последнего micro-batch, без перекрытия с вычислениями
+
+step_timeline_ms:            # медиана по 20 шагам, ранг 0
+  forward_backward_8_micro_batches: 1236.0
+  ncclAllReduce_gradients: 31.2
+  optimizer_step: 9.8
+  total: 1277.0
+
+team_note: >
+  Градиенты 3.21e9 x 2 B = 6.43 GB по NVLink 900 GB/s должны объединяться
+  за ~7 ms, а занимают 31 ms. all_reduce_perf даёт busbw ~360 GB/s — это 40 %
+  от паспортных 900 GB/s. Похоже, NCCL настроен неправильно; хотим открыть
+  обращение к поставщику и до ответа держать задачу на паузе.

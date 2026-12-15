@@ -1,0 +1,24 @@
+# Отчёт об оффлайн-проверке спекулятивного декодирования
+# 2026-12-03, стенд perf-2 (1 x H200 SXM), SGLang 0.4.9
+
+target_model: Qwen3-32B, BF16
+draft_model: Qwen3-1.7B, BF16 (отдельная модель, черновик генерируется последовательно)
+draft_tokens_per_round: 4
+
+test_setup:
+  dataset: HumanEval (164 задачи), только генерация кода
+  temperature: 0.0
+  concurrent_requests: 1
+  context_tokens_mean: 600
+
+results:
+  acceptance_rate_per_position: 0.82          # вероятность принять очередной токен, если предыдущие приняты
+  mean_tokens_per_round: 3.49
+  plain_decode_step_ms: 15.4
+  draft_step_ms: 2.0                          # один токен черновика
+  verify_step_ms: 15.9                        # проверка 5 позиций
+  tpot_ms_plain: 15.4
+  tpot_ms_speculative: 6.84
+  speedup: 2.25
+
+conclusion_of_author: "Ускорение decode в 2,2 раза, можно включать в прод."
