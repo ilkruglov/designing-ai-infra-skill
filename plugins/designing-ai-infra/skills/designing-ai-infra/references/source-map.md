@@ -4,8 +4,8 @@
 
 | Источник | Репозиторий | Пин |
 |---|---|---|
-| Перевод | `https://github.com/ilkruglov/ai-infra-book`, ветка `main`, каталог `book-ru/book` | `fa68ef8d06f262971db9e4373787107da57a34fa` |
-| Оригинал и калькуляторы автора | `https://github.com/bojieli/ai-infra-book` | `006d75a73f73f59dbb8c53f69cbee9af2ae9f1e6` |
+| Перевод | `https://github.com/ilkruglov/ai-infra-book`, ветка `main`, каталог `book-ru/book` | `1eb81920c3a1efe311fddc96cfd657374fe48f89` |
+| Оригинал и калькуляторы автора | `https://github.com/bojieli/ai-infra-book` | `3567eb3750b4f0d37f95e7b24540d4a775d89c54` |
 | Снимок ускорителей `data/hardware.json` | `calculations/configs/hardware.json` оригинала на том же пине | sha256 `9c4639ec65ca3b808923a7f332114f800c7930635b6fdac08f49686cddbf0ba2` |
 
 Пины, sha256 снимка и каждого файла книги записаны в `SOURCE.json`; валидатор их сверяет. Лицензия всех источников — Apache-2.0.
@@ -126,10 +126,10 @@
 Главы оригинала лежат в подкаталоге `manuscripts` его репозитория, поэтому `../` означает корень репозитория оригинала. Путь разрешается приписыванием префикса:
 
 ```text
-https://github.com/bojieli/ai-infra-book/tree/006d75a73f73f59dbb8c53f69cbee9af2ae9f1e6/
+https://github.com/bojieli/ai-infra-book/tree/3567eb3750b4f0d37f95e7b24540d4a775d89c54/
 ```
 
-Например, `../calculations/results/decode-budget-base.md` из сноски главы 1 — это `https://github.com/bojieli/ai-infra-book/tree/006d75a73f73f59dbb8c53f69cbee9af2ae9f1e6/calculations/results/decode-budget-base.md` (для файла GitHub откроет ту же ревизию через `/blob/`). Берите именно этот коммит: на других коммитах результаты и эксперименты могут отличаться или отсутствовать.
+Например, `../calculations/results/decode-budget-base.md` из сноски главы 1 — это `https://github.com/bojieli/ai-infra-book/tree/3567eb3750b4f0d37f95e7b24540d4a775d89c54/calculations/results/decode-budget-base.md` (для файла GitHub откроет ту же ревизию через `/blob/`). Берите именно этот коммит: на других коммитах результаты и эксперименты могут отличаться или отсутствовать.
 
 | Путь в сноске | Что там |
 |---|---|
@@ -146,7 +146,7 @@ https://github.com/bojieli/ai-infra-book/tree/006d75a73f73f59dbb8c53f69cbee9af2a
 
 ## Drift gate
 
-Книга и снимок железа зафиксированы на дату книги: текст — релиз оригинала v1.1 от 2026-11-22, `data/hardware.json` — снимок оригинала на коммите `006d75a7` от 2026-11-22, содержимое файла последний раз менялось 2026-09-11 (151 запись, у каждого числа `source_id` и `locator`). Не используйте их как подтверждение текущего состояния рынка. Перед утверждением о любом из пунктов ниже:
+Книга и снимок железа зафиксированы на дату книги: текст — сборка оригинала `build-20261204-213112` от 2026-12-04, `data/hardware.json` — снимок оригинала на коммите `3567eb37` от 2026-12-04, содержимое файла последний раз менялось 2026-09-11 (151 запись, у каждого числа `source_id` и `locator`). Не используйте их как подтверждение текущего состояния рынка. Перед утверждением о любом из пунктов ниже:
 
 | Что | Что проверить | Где |
 |---|---|---|

@@ -5,12 +5,12 @@
   "book": "AI Infra in Depth: Quantitative Analysis and System Design",
   "upstream": {
     "repository": "https://github.com/bojieli/ai-infra-book",
-    "commit": "006d75a73f73f59dbb8c53f69cbee9af2ae9f1e6"
+    "commit": "3567eb3750b4f0d37f95e7b24540d4a775d89c54"
   },
   "translation": {
     "repository": "https://github.com/ilkruglov/ai-infra-book",
     "branch": "main",
-    "commit": "fa68ef8d06f262971db9e4373787107da57a34fa",
+    "commit": "1eb81920c3a1efe311fddc96cfd657374fe48f89",
     "path": "book-ru/book"
   },
   "bundled_sources": {
@@ -21,13 +21,13 @@
       "chapter1.md": "5fd2b187301b1f61ae409f281820b7befa865e94a8986a2c5e92f5325b176ae4",
       "chapter2.md": "f6f7bed2656df621424dd7bb69e1b6bbe5abaaae415b9679a4ba87dd10853da3",
       "chapter3.md": "1e009fc6a4e4e15226c4b0f92601fcb70f38824be4837bce0128ab520aeab8ca",
-      "chapter4.md": "9e617915252d9f0af12e0dc9f467b48c792a81de5d153121f2f24928b6be320c",
+      "chapter4.md": "7b20edcb878115b34222d815ba196bcc961835e7a4de9e99819efcb74a5359f1",
       "chapter5.md": "04b2655585fa8ef4e22e186be8d8fd705a2ab2574f8545a84818d2f66db74457",
       "chapter6.md": "b3665e4f5e97e38ac3d2ba5418dcc45ea472d91bf72415744fb674f9e3dc3341",
       "chapter7.md": "078b8369cb71854927e692fbcc461c1eb081306274fa2cf72f5063cf3080ee14",
-      "chapter8.md": "aa9616b217dec0e7d4e1ac5d3d3c744076880ae816a4c94b859b4097c67f2967",
-      "chapter9.md": "78ef9bed5335f18d049e07f23caffb7e0d2c9f94df6f1912e9557a3d65147d09",
-      "chapter10.md": "8c6f94721e9d2db0b9d27934eedb8edc1aed15ee563410f97bfc38480d5b66dc",
+      "chapter8.md": "77748d462b3520ede799868b30f792787b916701ac9ca2bf8661c494ebe6b154",
+      "chapter9.md": "e3be7ea68798710c031795b32eb19bd9f5f22356fdc9acad276503ec0779d0bc",
+      "chapter10.md": "2f3715d599886c95bcd83316fcf227c8e3d5f55f276469af0bfe7ee786c6ebd0",
       "chapter11.md": "6ef70920b274dfea8a5769618a23dc357d3dc6a29e480d01ec0897f2d1217dfc",
       "chapter12.md": "ad77c3f5bc8d3f489eacdeff3c112f628aac0a20e42770e8dff086427c6f0958"
     }

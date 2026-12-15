@@ -50,11 +50,11 @@ class BuildLockTests(unittest.TestCase):
         lock = build_source_lock.build_lock(ROOT)
 
         self.assertEqual(
-            "006d75a73f73f59dbb8c53f69cbee9af2ae9f1e6",
+            "3567eb3750b4f0d37f95e7b24540d4a775d89c54",
             lock["book"]["upstream_commit"],
         )
         self.assertEqual(
-            "fa68ef8d06f262971db9e4373787107da57a34fa",
+            "1eb81920c3a1efe311fddc96cfd657374fe48f89",
             lock["book"]["translation_commit"],
         )
 

@@ -18,7 +18,7 @@ Read this whole file before you act - about 7500 tokens. Unless the whole file i
    - **unknown** — что не измерено и каким замером это закрыть.
 3. Начинай с решения: помещается или нет, какой член доминирует, какой рычаг, при каком пороге решение меняется. Вместо «A всегда лучше B» давай порог.
 4. Review и диагностика — read-only: не меняй конфиги, не перезапускай сервисы и не запускай нагрузочные тесты, пока пользователь явно не попросит. Предлагай замер, а не выполняй его на чужой системе.
-5. Числа книги верны на дату книги (релиз оригинала v1.1 от 2026-11-22) и в условиях её примеров. `data/hardware.json` — снимок оригинала `bojieli/ai-infra-book@006d75a7` от 2026-11-22; содержимое файла последний раз менялось 2026-09-11. Текущие спецификации ускорителей, цены, тарифы, версии моделей и движков проверяй по первичным источникам и называй дату источника; не можешь проверить — это unknown. Порядок сверки — раздел «Drift gate» в [source-map.md](references/source-map.md).
+5. Числа книги верны на дату книги (сборка оригинала `build-20261204-213112` от 2026-12-04) и в условиях её примеров. `data/hardware.json` — снимок оригинала `bojieli/ai-infra-book@3567eb37` от 2026-12-04; содержимое файла последний раз менялось 2026-09-11. Текущие спецификации ускорителей, цены, тарифы, версии моделей и движков проверяй по первичным источникам и называй дату источника; не можешь проверить — это unknown. Порядок сверки — раздел «Drift gate» в [source-map.md](references/source-map.md).
 6. Встроенных конфигов моделей нет. Возьми официальный `config.json` модели с Hugging Face. Незнакомую архитектуру не считай как плотную: калькулятор откажется и перечислит неподдержанные поля, а ты назови это unknown.
 7. Единицы — явно: GB (10⁹) или GiB (2³⁰), бит или байт, пик какой точности. Стоимость сравнивай на принятый результат или выполненную задачу, а не во FLOPS на доллар и не в токенах в секунду.
 8. По умолчанию укладывай ответ в 1000 слов без учёта вывода калькулятора и заполненного шаблона; из вывода цитируй поля, на которых стоит решение. Длиннее — по явной просьбе.
@@ -111,7 +111,7 @@ Read this whole file before you act - about 7500 tokens. Unless the whole file i
 
 ## Сноски книги
 
-Сноски книги указывают на `../calculations/`, `../experiments/`, `../references/` и `../research/` (а также `../case-studies/`, `../archive/`). Это пути в репозитории оригинала `https://github.com/bojieli/ai-infra-book` на коммите `006d75a73f73f59dbb8c53f69cbee9af2ae9f1e6`, а не локальные файлы скилла; `../references/` оригинала — не `references/` скилла. Как разрешать такие пути — раздел «Ссылки сносок книги» в [source-map.md](references/source-map.md).
+Сноски книги указывают на `../calculations/`, `../experiments/`, `../references/` и `../research/` (а также `../case-studies/`, `../archive/`). Это пути в репозитории оригинала `https://github.com/bojieli/ai-infra-book` на коммите `3567eb3750b4f0d37f95e7b24540d4a775d89c54`, а не локальные файлы скилла; `../references/` оригинала — не `references/` скилла. Как разрешать такие пути — раздел «Ссылки сносок книги» в [source-map.md](references/source-map.md).
 
 ## Все материалы
 
@@ -123,6 +123,6 @@ Read this whole file before you act - about 7500 tokens. Unless the whole file i
 
 **Артефакты:** [sizing-sheet](references/templates/sizing-sheet.md) · [bottleneck-diagnosis](references/templates/bottleneck-diagnosis.md) · [deployment-decision](references/templates/deployment-decision.md) · [training-plan](references/templates/training-plan.md) · [resource-pool-plan](references/templates/resource-pool-plan.md)
 
-**Полный текст книги:** `references/source-book/` — `preface.md` и `chapter1.md`…`chapter12.md`, побайтно из `book-ru/book` перевода на пине `fa68ef8d06f262971db9e4373787107da57a34fa`; рисунков нет, подписи и таблицы остались. К главе обращайся за дословной формулировкой и условиями примера.
+**Полный текст книги:** `references/source-book/` — `preface.md` и `chapter1.md`…`chapter12.md`, побайтно из `book-ru/book` перевода на пине `1eb81920c3a1efe311fddc96cfd657374fe48f89`; рисунков нет, подписи и таблицы остались. К главе обращайся за дословной формулировкой и условиями примера.
 
 **Калькулятор и данные:** `scripts/calc.py` — CLI над пакетом `scripts/infra_calc/` (команды `model`, `roofline`, `batch-threshold`, `serving`, `training`, `training-state`, `pipeline`, `checkpoint`, `speculative`, `ring`, `allreduce`, `cost`, `edge`, `device`, `units`, `queueing`; справка — `python3 scripts/calc.py --help`) · `data/hardware.json` — снимок ускорителей оригинала: 151 запись, у каждого числа источник и локатор.

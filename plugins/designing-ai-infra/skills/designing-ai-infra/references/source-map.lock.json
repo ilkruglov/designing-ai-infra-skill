@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "book": {
-    "upstream_commit": "006d75a73f73f59dbb8c53f69cbee9af2ae9f1e6",
-    "translation_commit": "fa68ef8d06f262971db9e4373787107da57a34fa"
+    "upstream_commit": "3567eb3750b4f0d37f95e7b24540d4a775d89c54",
+    "translation_commit": "1eb81920c3a1efe311fddc96cfd657374fe48f89"
   },
   "anchors": {
     "chapter1.md:109": {
@@ -135,42 +135,42 @@
       "line_text": "# Глава 10. Системы обучения",
       "kind": "heading"
     },
-    "chapter10.md:307": {
+    "chapter10.md:309": {
       "line_sha256": "a8d4162c2a9d3553dc923405d66b0079a7212152464e81253b758f97dec1a366",
       "line_text": "### 10.3.1 Micro-batch, накопление градиентов и обновление параметров",
       "kind": "heading"
     },
-    "chapter10.md:328": {
+    "chapter10.md:330": {
       "line_sha256": "dd8b712ba3f4d913e87ea091f3e889835cc024906f4ddbc336aa77df58641dfa",
       "line_text": "### 10.3.2 Конвейерное планирование, пузыри и жизненный цикл активаций",
       "kind": "heading"
     },
-    "chapter10.md:414": {
+    "chapter10.md:432": {
       "line_sha256": "32aaf373779c140655229c0acc0cb4539960491a9b8f01006a88e8e1e07c5590",
       "line_text": "### 10.3.3 Зависимости обратного прохода, группировка градиентов в буферы и перекрытие коммуникаций",
       "kind": "heading"
     },
-    "chapter10.md:444": {
+    "chapter10.md:462": {
       "line_sha256": "bb9dc9db2cf39092fefabe23f17d73d4b39ccf05ccf0064d0d9a8924e4e2cec4",
       "line_text": "### 10.3.4 Изменения планирования для MoE и длинного контекста",
       "kind": "heading"
     },
-    "chapter10.md:497": {
+    "chapter10.md:515": {
       "line_sha256": "36e43759652a4ab0d6b14f970c4f94b0bb2d4718464019b2ce08f34429672509",
       "line_text": "### 10.4.1 Чтение, упаковка и предварительная загрузка данных",
       "kind": "heading"
     },
-    "chapter10.md:513": {
+    "chapter10.md:531": {
       "line_sha256": "c154927f5136f853497bdb4e991699065fb41652f1eee778976158613a993a31",
       "line_text": "### 10.4.2 Восстанавливаемое состояние и преобразование раскладки",
       "kind": "heading"
     },
-    "chapter10.md:533": {
+    "chapter10.md:551": {
       "line_sha256": "88b3bba5224356b0da068107c30f4764bc1f6ec6f9be6f5277c7d60f9d7b2523",
       "line_text": "### 10.4.3 Синхронное и асинхронное сохранение, конкуренция за пропускную способность",
       "kind": "heading"
     },
-    "chapter10.md:559": {
+    "chapter10.md:577": {
       "line_sha256": "64e22c8a7ee617369e3dfb9e8ab7b3fdde18c2dfabc05c0d84ba3ac43debe0c0",
       "line_text": "### 10.4.4 Масштаб сбоев, период сохранения и эффективный прогресс обучения",
       "kind": "heading"
@@ -180,57 +180,57 @@
       "line_text": "### 10.1.2 Параметры, градиенты, оптимизатор и активации",
       "kind": "heading"
     },
-    "chapter10.md:606": {
+    "chapter10.md:624": {
       "line_sha256": "05ec734f98b90abbc251c187ee981930cf0cac58ca122078dcc36f90f61dd40e",
       "line_text": "### 10.4.5 Отстающие и медленные узлы",
       "kind": "heading"
     },
-    "chapter10.md:635": {
+    "chapter10.md:671": {
       "line_sha256": "03aabd6eed5be084000ebf92b09ff3c7ba72937e9cc89ffad94c9c2dcf149d1e",
       "line_text": "### 10.5.1 Одна итерация генерации ответов, проверки и обновления параметров",
       "kind": "heading"
     },
-    "chapter10.md:651": {
+    "chapter10.md:687": {
       "line_sha256": "e47fd1231ca6e85523aad9924d06bac1a51aabc4f059f21004e2b7cbf8f31408",
       "line_text": "### 10.5.2 Распределение ресурсов между этапами и синхронизация весов",
       "kind": "heading"
     },
-    "chapter10.md:691": {
+    "chapter10.md:727": {
       "line_sha256": "f3e7b3ac1f497c92f688108d03283f4cdf8f7b2a113ca28bde0d38fce1a9b620",
       "line_text": "### 10.5.3 Асинхронное обучение, версии стратегии и восстановление длинных траекторий",
       "kind": "heading"
     },
-    "chapter10.md:745": {
+    "chapter10.md:781": {
       "line_sha256": "729ba22fc5488976ff6561ce1fbc4dadc2a87ae6e2575ce3bc9577dbcf29dc3e",
       "line_text": "### 10.5.4 Повторное воспроизведение экспертной маршрутизации и согласованность обучения и инференса",
       "kind": "heading"
     },
-    "chapter10.md:771": {
+    "chapter10.md:807": {
       "line_sha256": "9d686a25d6289b701eaedc29ad5e56005cd75b9dc158848e522683629ddc5395",
       "line_text": "### 10.6.1 Сводный учёт ёмкости, времени шага, остановок и восстановления",
       "kind": "heading"
     },
-    "chapter10.md:804": {
+    "chapter10.md:840": {
       "line_sha256": "aff25ac78076dd8963a1cbd0279de0471e5c4f0db8ba75d5b88365babe8c869a",
       "line_text": "### 10.6.2 Область применимости кластера из 4090",
       "kind": "heading"
     },
-    "chapter10.md:820": {
+    "chapter10.md:856": {
       "line_sha256": "7883b91be7f3abaecadda51b55abba1f5241f7ec91c8c1a3df62f51f88112b78",
       "line_text": "### 10.6.3 Узкие места и выбор после замены оборудования",
       "kind": "heading"
     },
-    "chapter10.md:838": {
+    "chapter10.md:874": {
       "line_sha256": "1f4185f769d013f6ed402d9f94fe26bded8fd474a597e5ae7463526259cc9e9d",
       "line_text": "### 10.6.4 Чувствительность к масштабу модели, объёму данных и сроку",
       "kind": "heading"
     },
-    "chapter10.md:860": {
+    "chapter10.md:896": {
       "line_sha256": "6418caff27bade53cee5eaf6059fef370501fa587a66c3e8e154284a292da34e",
       "line_text": "## Распространённые заблуждения",
       "kind": "heading"
     },
-    "chapter10.md:872": {
+    "chapter10.md:908": {
       "line_sha256": "bc5e5edd0489715f070ff6914e0684428c92ce2b3edf919819d543c5bab04d8f",
       "line_text": "## Упражнения и эксперименты",
       "kind": "heading"
@@ -710,14 +710,9 @@
       "line_text": "## Итоги главы",
       "kind": "heading"
     },
-    "chapter4.md:1024": {
+    "chapter4.md:1049": {
       "line_sha256": "96b1a5a7c409adbc405d4c3fd1c8851d1b98c0a7ca845592a9effa509e8f5398",
       "line_text": "### 4.8.2 Сравнение ускорителей на одной и той же модели",
-      "kind": "heading"
-    },
-    "chapter4.md:1053": {
-      "line_sha256": "eebd6641c901c8b38c054c555d7cf5d145410efba902781e4eb1207dd46da5f9",
-      "line_text": "### 4.8.3 Почему прогнозы расходятся с измерениями",
       "kind": "heading"
     },
     "chapter4.md:106": {
@@ -725,7 +720,12 @@
       "line_text": "### 4.1.3 Ограничения площади чипа, энергопотребления и корпуса",
       "kind": "heading"
     },
-    "chapter4.md:1106": {
+    "chapter4.md:1078": {
+      "line_sha256": "eebd6641c901c8b38c054c555d7cf5d145410efba902781e4eb1207dd46da5f9",
+      "line_text": "### 4.8.3 Почему прогнозы расходятся с измерениями",
+      "kind": "heading"
+    },
+    "chapter4.md:1131": {
       "line_sha256": "314f9d8a45e6a4c10fafa08a426a5e3f5df55f383f01ee7013b8b81639efccff",
       "line_text": "### 4.8.4 Выбор между ёмкостью, скоростью, энергопотреблением и стоимостью",
       "kind": "heading"
@@ -825,32 +825,32 @@
       "line_text": "#### Как GPU и DaVinci распределяют работу по перемещению и синхронизации",
       "kind": "heading"
     },
-    "chapter4.md:847": {
+    "chapter4.md:872": {
       "line_sha256": "b3930d608dbe90822b210b6e4a68f3aacefaeb98d0c554109443519b4bed3e14",
       "line_text": "### 4.6.3 Apple: как преобразовать большую ёмкость унифицированной памяти в возможности запуска моделей",
       "kind": "heading"
     },
-    "chapter4.md:881": {
+    "chapter4.md:906": {
       "line_sha256": "5f630436d37221c012ed903cb69a3e01cff2390a5402a633c6ee80d089c50b3b",
       "line_text": "### 4.7.1 TPU",
       "kind": "heading"
     },
-    "chapter4.md:893": {
+    "chapter4.md:918": {
       "line_sha256": "f174bc58b63005f335a915cf2d09be1b3a1919a4ba89d267b13dad13730f30aa",
       "line_text": "### 4.7.2 Groq, Graphcore и Cerebras",
       "kind": "heading"
     },
-    "chapter4.md:907": {
+    "chapter4.md:932": {
       "line_sha256": "faaae564a9a07daa45f1c0928498aac2f346e13fed1a546912e0bc2f27e85629",
       "line_text": "### 4.7.3 Программные затраты специализированных потоков данных и фиксированные веса",
       "kind": "heading"
     },
-    "chapter4.md:963": {
+    "chapter4.md:988": {
       "line_sha256": "c0e1bfe471eddaf89e3c848de292b37c87385c49a59ed4c46fe55720667e56ce",
       "line_text": "## 4.8 Анализ производительности и выбор ускорителя на основе архитектуры",
       "kind": "heading"
     },
-    "chapter4.md:971": {
+    "chapter4.md:996": {
       "line_sha256": "41770f0ba67a2c1ef9cc23a2a5c38c84b5da5b1993e3ea2d6e1bcd6cc90bd7ec",
       "line_text": "### 4.8.1 Построение модели времени выполнения на основе бюджета ресурсов",
       "kind": "heading"
@@ -1305,17 +1305,17 @@
       "line_text": "### 8.2.4 Бюджет токенов, динамические формы и время выполнения",
       "kind": "heading"
     },
-    "chapter8.md:232": {
-      "line_sha256": "95006c1e60951bf1636a3a3df795573f47753ce98e8c65602baa4b4565b5d412",
-      "line_text": "### 8.3.1 Резервирование, фрагментация и страничное распределение",
-      "kind": "heading"
-    },
     "chapter8.md:24": {
       "line_sha256": "04b7079a3ffe5ae784af02573d6f5d7b431d6a54aabb802dd8531fc9d2fb46b5",
       "line_text": "### 8.1.1 Ресурсы выполнения и жизненный цикл запроса",
       "kind": "heading"
     },
-    "chapter8.md:268": {
+    "chapter8.md:240": {
+      "line_sha256": "95006c1e60951bf1636a3a3df795573f47753ce98e8c65602baa4b4565b5d412",
+      "line_text": "### 8.3.1 Резервирование, фрагментация и страничное распределение",
+      "kind": "heading"
+    },
+    "chapter8.md:276": {
       "line_sha256": "2434a793ec8fe4d1643663395be5ffda95e2941767a813569a6a56d51cacdd39",
       "line_text": "### 8.3.2 Совместное использование ветвями, копирование при записи и освобождение памяти",
       "kind": "heading"
@@ -1325,37 +1325,37 @@
       "line_text": "# Глава 8. Оптимизация инференса",
       "kind": "heading"
     },
-    "chapter8.md:310": {
+    "chapter8.md:318": {
       "line_sha256": "9bd492c7bb6ffc1b2b9e3b75c9892a6b8c998c1e696cb6102cf4001357c61965",
       "line_text": "### 8.3.3 Повторное использование префиксов в диалогах и AI-агентах",
       "kind": "heading"
     },
-    "chapter8.md:354": {
+    "chapter8.md:369": {
       "line_sha256": "076fdf817f183b6234677ee584702b594087e6701eaf16c8ade17163c41bb205",
       "line_text": "### 8.3.4 Допуск в кэш, вытеснение, выгрузка и повторное вычисление",
       "kind": "heading"
     },
-    "chapter8.md:386": {
+    "chapter8.md:401": {
       "line_sha256": "646c842df98b21c62bd480364c615666a41e4e8882dc186352fcbab59207d261",
       "line_text": "### 8.4.1 Потребление памяти после квантования весов",
       "kind": "heading"
     },
-    "chapter8.md:398": {
+    "chapter8.md:413": {
       "line_sha256": "566c926c5d90830483101cf2f8759ba9e3ab1f70d6be932381dc709ad212e017",
       "line_text": "### 8.4.2 Сжатие KV и стоимость чтения",
       "kind": "heading"
     },
-    "chapter8.md:432": {
+    "chapter8.md:447": {
       "line_sha256": "dc22d9f3514f248ca3e7c7550cf0c4771839ffa728400dca1ad58ecb8329b604",
       "line_text": "### 8.4.3 Выгрузка весов, предвыборка и перенос на каждом шаге",
       "kind": "heading"
     },
-    "chapter8.md:472": {
+    "chapter8.md:487": {
       "line_sha256": "d27c68562c4d4cb38ee0dcb99e7e01aa513f279486f32c5b9e429e61524e7585",
       "line_text": "### 8.4.4 Выбор объёма и скорости с учётом ограничений качества",
       "kind": "heading"
     },
-    "chapter8.md:504": {
+    "chapter8.md:519": {
       "line_sha256": "e6a9566eb5f2507cddd14a0c97709329286dc2f43eb45c8daf2bde8032bcd52d",
       "line_text": "### 8.5.1 Черновик, проверка, откат и корректность",
       "kind": "heading"
@@ -1365,37 +1365,37 @@
       "line_text": "### 8.1.2 Требования к объёму хранения весов, KV и буферов среды выполнения",
       "kind": "heading"
     },
-    "chapter8.md:536": {
+    "chapter8.md:551": {
       "line_sha256": "21b21e60cfe03752faf75f60747d0fe0edad6c9452d1ad67983a3149d050583c",
       "line_text": "### 8.5.2 Время раунда и число выходных токенов",
       "kind": "heading"
     },
-    "chapter8.md:562": {
+    "chapter8.md:577": {
       "line_sha256": "775114a43e6fe9b560f0283cb72661ff31ba2d3d9f3296182dcc223fde3b5204",
       "line_text": "### 8.5.3 Источники черновика и последовательная либо параллельная генерация",
       "kind": "heading"
     },
-    "chapter8.md:572": {
+    "chapter8.md:587": {
       "line_sha256": "563bb3160a716d203090e0d65dd8dd05cd41704ba19eebb5f9fe87f58cc3a240",
       "line_text": "### 8.5.4 Динамический выбор длины черновика и конкуренция при параллельной обработке",
       "kind": "heading"
     },
-    "chapter8.md:598": {
+    "chapter8.md:625": {
       "line_sha256": "152bbe04ba4f6e8e053b3d59702c6d5976ce550d010d011faaed6d7b0efaf88a",
       "line_text": "### 8.6.1 Интенсивность поступления, очереди, допуск и отмена",
       "kind": "heading"
     },
-    "chapter8.md:616": {
+    "chapter8.md:643": {
       "line_sha256": "8fad6067f378f1cc607b59355624d92474c23b0f8ea61171952e74431dfd5eda",
       "line_text": "### 8.6.2 Эффективная пропускная способность с учётом качества и ограничений SLO",
       "kind": "heading"
     },
-    "chapter8.md:642": {
+    "chapter8.md:669": {
       "line_sha256": "2ba996174e087a10994231404458567d6e41d404d05c49e8757e1c94ab68397d",
       "line_text": "### 8.6.3 Конфигурация, ускоритель и полная стоимость задачи",
       "kind": "heading"
     },
-    "chapter8.md:713": {
+    "chapter8.md:740": {
       "line_sha256": "8ae5c3c8dea560416ec61ea5e0b03c3bff42d203ee15a189009203d6b2b94d28",
       "line_text": "## История и дальнейшее чтение",
       "kind": "heading"
@@ -1460,22 +1460,22 @@
       "line_text": "### 9.4.3 Перекрытие распределения входов, вычислений и объединения результатов",
       "kind": "heading"
     },
-    "chapter9.md:499": {
+    "chapter9.md:511": {
       "line_sha256": "fba088b91b7c215e536b5c4b1903421bf3f8166df2fd299132e2c48e788030fd",
       "line_text": "### 9.5.1 Идентификаторы кэша, область совместного использования и доступность",
       "kind": "heading"
     },
-    "chapter9.md:511": {
+    "chapter9.md:523": {
       "line_sha256": "35e6cf565d1d9ef2de52830735fb70bc6552a0df5835145d7e8b2d88ffda1fef",
       "line_text": "### 9.5.2 Многоуровневое хранилище",
       "kind": "heading"
     },
-    "chapter9.md:597": {
+    "chapter9.md:609": {
       "line_sha256": "7e53d44d11d2529249f90cf6d9b79578bed740462419c742f246d2f7c42a025f",
       "line_text": "### 9.5.3 Персистентность, checkpoint и частичное повторное вычисление",
       "kind": "heading"
     },
-    "chapter9.md:611": {
+    "chapter9.md:623": {
       "line_sha256": "2164722db88a835baeaf79f04b1d9732990a1fc1d398d918affa09409353c7c8",
       "line_text": "### 9.5.4 Привязка к кэшу и маршрутизация запросов",
       "kind": "heading"
@@ -1485,29 +1485,24 @@
       "line_text": "### 9.1.2 Разделение вычислений и совместное использование состояния",
       "kind": "heading"
     },
-    "chapter9.md:676": {
+    "chapter9.md:688": {
       "line_sha256": "50b0559bf509dc8cb328deb4643ee5e2935a486f0c115717fd4ba7ca241a1ceb",
       "line_text": "### 9.6.1 Затраты на запуск и прогрев",
       "kind": "heading"
     },
-    "chapter9.md:698": {
+    "chapter9.md:710": {
       "line_sha256": "910cb939b299c2ff9e872ba999a55041a2d88e1dc381de58b48c67e445abec2d",
       "line_text": "### 9.6.2 Реконфигурация во время работы и передача состояния",
       "kind": "heading"
     },
-    "chapter9.md:718": {
+    "chapter9.md:730": {
       "line_sha256": "3fea51f13743a9a2044ecf7f980627601040ee5cb71de044966149b13e613ff3",
       "line_text": "### 9.6.3 Частичные сбои и восстановление потоковой генерации",
       "kind": "heading"
     },
-    "chapter9.md:736": {
+    "chapter9.md:748": {
       "line_sha256": "82eb888f3f0b9cfb13bee3a209b486c3cd57adea4dd3895bf9ea0a9bf31e2e54",
       "line_text": "### 9.7.1 Сочетание реплик, PD, AF и общего KV-кэша",
-      "kind": "heading"
-    },
-    "chapter9.md:754": {
-      "line_sha256": "c90354715303595f1ba25fec1fe746cb556e9e438c18f9ed9cb0e3406bb173c5",
-      "line_text": "### 9.7.2 Сравнение схем при одинаковом качестве и одинаковых ограничениях по ресурсам",
       "kind": "heading"
     },
     "chapter9.md:76": {
@@ -1515,12 +1510,17 @@
       "line_text": "### 9.1.3 Путь выполнения одного запроса и время пребывания состояния",
       "kind": "heading"
     },
-    "chapter9.md:795": {
+    "chapter9.md:766": {
+      "line_sha256": "c90354715303595f1ba25fec1fe746cb556e9e438c18f9ed9cb0e3406bb173c5",
+      "line_text": "### 9.7.2 Сравнение схем при одинаковом качестве и одинаковых ограничениях по ресурсам",
+      "kind": "heading"
+    },
+    "chapter9.md:807": {
       "line_sha256": "be682dec11467c6fc954ce7a8124a23ea6dd3ec14af0b9f46bf6c7c67250dcd6",
       "line_text": "### 9.7.3 Корректировка развёртывания после изменения нагрузки",
       "kind": "heading"
     },
-    "chapter9.md:811": {
+    "chapter9.md:823": {
       "line_sha256": "d8c793817618f6324d751bb9a33f25dab83dbebba5bc8e97d2fe7a0d5bab8e4e",
       "line_text": "## Упражнения",
       "kind": "heading"

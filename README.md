@@ -188,10 +188,10 @@ claude plugin validate . --strict
 
 - Автор книги: [Bojie Li](https://github.com/bojieli).
 - Оригинал и калькуляторы автора: [bojieli/ai-infra-book](https://github.com/bojieli/ai-infra-book),
-  коммит `006d75a73f73f59dbb8c53f69cbee9af2ae9f1e6`.
+  коммит `3567eb3750b4f0d37f95e7b24540d4a775d89c54`.
 - Русский перевод: [ilkruglov/ai-infra-book](https://github.com/ilkruglov/ai-infra-book),
   ветка `main`, каталог `book-ru/book`, коммит
-  `fa68ef8d06f262971db9e4373787107da57a34fa`,
+  `1eb81920c3a1efe311fddc96cfd657374fe48f89`,
   «Русский перевод: community edition».
 
 Русское издание явно помечает свои редакционные уточнения и отступления от

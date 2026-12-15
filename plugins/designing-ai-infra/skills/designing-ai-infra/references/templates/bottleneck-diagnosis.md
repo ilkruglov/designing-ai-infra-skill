@@ -146,7 +146,7 @@ python3 scripts/calc.py device --device rtx-pro6000-blackwell-ws | grep -E '^(С
 ```
 
 ```text
-Снимок железа: bojieli/ai-infra-book@006d75a7 (2026-11-22), calculations/configs/hardware.json
+Снимок железа: bojieli/ai-infra-book@3567eb37 (2026-12-04), calculations/configs/hardware.json
 **bandwidth**: 1.792e+12 B/s
 **peak_flops**: 5.038e+14 FLOP/s
 ```
