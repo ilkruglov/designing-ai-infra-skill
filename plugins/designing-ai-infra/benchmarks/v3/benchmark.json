@@ -1,0 +1,1313 @@
+{
+  "skill_name": "designing-ai-infra",
+  "suite": "benchmark-domain-v1",
+  "inputs": {
+    "set": {
+      "file": "benchmark-domain-v1.json",
+      "sha256": "1272fc556219c675ecd176282b466134d63675795b1ecb242bf7966df9dbb1f4"
+    },
+    "set_fingerprint": "3781c463f3e54b4231c201bf5aa99ff393522d995d5ed6d3d660aa0623e7bf79",
+    "mapping": {
+      "file": "mapping.json",
+      "sha256": "2b6defb66f5d09c941f97a46b3cdc5cdba738d80eda391364ff5073a06270993"
+    },
+    "grading": {
+      "file": "grading-raw.json",
+      "sha256": "3986067a037cb89d5d75f4c66c3c517b5089eac94d483156a0d81350e9ba7fda"
+    },
+    "runs": {
+      "file": "runs.json",
+      "sha256": "b7736e5c374fd0cb3b1926914f932cae2e8b977880a2bef7e3da4bb08cba8726"
+    }
+  },
+  "grader_model": "claude-opus-5-5",
+  "models": [
+    "claude-opus-5-5",
+    "gpt-6.3-astra"
+  ],
+  "variants": [
+    "with",
+    "without"
+  ],
+  "tasks_count": 12,
+  "criteria_per_configuration": 60,
+  "runs": {
+    "records": 52,
+    "failed_records": 4,
+    "skill_commits": [
+      "a5e48b07e560a69ecd377745d22e92df5e496b9b"
+    ],
+    "first_date": "2026-12-16T00:35:16+00:00",
+    "last_date": "2026-12-16T07:36:41+00:00"
+  },
+  "number_rule": "|x − golden| ≤ rel_tolerance·|golden|, x — число из ответа, извлечённое оценщиком; вердикт оценщика для числа не используется",
+  "by_configuration": [
+    {
+      "model": "claude-opus-5-5",
+      "variant": "with",
+      "passed": 51,
+      "total": 60,
+      "share": 0.85,
+      "interval_95": [
+        0.7389,
+        0.919
+      ],
+      "by_kind": {
+        "judge": {
+          "passed": 35,
+          "total": 43,
+          "share": 0.814
+        },
+        "defect": {
+          "passed": 0,
+          "total": 0,
+          "share": null
+        },
+        "number": {
+          "passed": 16,
+          "total": 17,
+          "share": 0.9412
+        }
+      },
+      "by_domain": {
+        "memory": {
+          "passed": 9,
+          "total": 10,
+          "share": 0.9
+        },
+        "parallel": {
+          "passed": 10,
+          "total": 10,
+          "share": 1.0
+        },
+        "serving": {
+          "passed": 8,
+          "total": 10,
+          "share": 0.8
+        },
+        "cost": {
+          "passed": 5,
+          "total": 10,
+          "share": 0.5
+        },
+        "hardware": {
+          "passed": 10,
+          "total": 11,
+          "share": 0.9091
+        },
+        "training": {
+          "passed": 9,
+          "total": 9,
+          "share": 1.0
+        }
+      }
+    },
+    {
+      "model": "claude-opus-5-5",
+      "variant": "without",
+      "passed": 35,
+      "total": 60,
+      "share": 0.5833,
+      "interval_95": [
+        0.4573,
+        0.6994
+      ],
+      "by_kind": {
+        "judge": {
+          "passed": 22,
+          "total": 43,
+          "share": 0.5116
+        },
+        "defect": {
+          "passed": 0,
+          "total": 0,
+          "share": null
+        },
+        "number": {
+          "passed": 13,
+          "total": 17,
+          "share": 0.7647
+        }
+      },
+      "by_domain": {
+        "memory": {
+          "passed": 5,
+          "total": 10,
+          "share": 0.5
+        },
+        "parallel": {
+          "passed": 2,
+          "total": 10,
+          "share": 0.2
+        },
+        "serving": {
+          "passed": 8,
+          "total": 10,
+          "share": 0.8
+        },
+        "cost": {
+          "passed": 5,
+          "total": 10,
+          "share": 0.5
+        },
+        "hardware": {
+          "passed": 8,
+          "total": 11,
+          "share": 0.7273
+        },
+        "training": {
+          "passed": 7,
+          "total": 9,
+          "share": 0.7778
+        }
+      }
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "variant": "with",
+      "passed": 45,
+      "total": 60,
+      "share": 0.75,
+      "interval_95": [
+        0.6277,
+        0.8422
+      ],
+      "by_kind": {
+        "judge": {
+          "passed": 29,
+          "total": 43,
+          "share": 0.6744
+        },
+        "defect": {
+          "passed": 0,
+          "total": 0,
+          "share": null
+        },
+        "number": {
+          "passed": 16,
+          "total": 17,
+          "share": 0.9412
+        }
+      },
+      "by_domain": {
+        "memory": {
+          "passed": 8,
+          "total": 10,
+          "share": 0.8
+        },
+        "parallel": {
+          "passed": 10,
+          "total": 10,
+          "share": 1.0
+        },
+        "serving": {
+          "passed": 8,
+          "total": 10,
+          "share": 0.8
+        },
+        "cost": {
+          "passed": 5,
+          "total": 10,
+          "share": 0.5
+        },
+        "hardware": {
+          "passed": 7,
+          "total": 11,
+          "share": 0.6364
+        },
+        "training": {
+          "passed": 7,
+          "total": 9,
+          "share": 0.7778
+        }
+      }
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "variant": "without",
+      "passed": 35,
+      "total": 60,
+      "share": 0.5833,
+      "interval_95": [
+        0.4573,
+        0.6994
+      ],
+      "by_kind": {
+        "judge": {
+          "passed": 20,
+          "total": 43,
+          "share": 0.4651
+        },
+        "defect": {
+          "passed": 0,
+          "total": 0,
+          "share": null
+        },
+        "number": {
+          "passed": 15,
+          "total": 17,
+          "share": 0.8824
+        }
+      },
+      "by_domain": {
+        "memory": {
+          "passed": 7,
+          "total": 10,
+          "share": 0.7
+        },
+        "parallel": {
+          "passed": 4,
+          "total": 10,
+          "share": 0.4
+        },
+        "serving": {
+          "passed": 6,
+          "total": 10,
+          "share": 0.6
+        },
+        "cost": {
+          "passed": 5,
+          "total": 10,
+          "share": 0.5
+        },
+        "hardware": {
+          "passed": 7,
+          "total": 11,
+          "share": 0.6364
+        },
+        "training": {
+          "passed": 6,
+          "total": 9,
+          "share": 0.6667
+        }
+      }
+    }
+  ],
+  "per_model": {
+    "claude-opus-5-5": {
+      "share_with": 0.85,
+      "share_without": 0.5833,
+      "difference_pp": 26.7,
+      "mcnemar": {
+        "pairs": 60,
+        "only_with": 17,
+        "only_without": 1,
+        "p_value": 0.00014495849609375
+      },
+      "sign_test": {
+        "tasks": 12,
+        "with_better": 9,
+        "without_better": 1,
+        "ties": 2,
+        "p_value": 0.021484375
+      }
+    },
+    "gpt-6.3-astra": {
+      "share_with": 0.75,
+      "share_without": 0.5833,
+      "difference_pp": 16.7,
+      "mcnemar": {
+        "pairs": 60,
+        "only_with": 10,
+        "only_without": 0,
+        "p_value": 0.001953125
+      },
+      "sign_test": {
+        "tasks": 12,
+        "with_better": 5,
+        "without_better": 0,
+        "ties": 7,
+        "p_value": 0.0625
+      }
+    }
+  },
+  "models_compared": {
+    "note": "Только описательно: доли и разница claude-opus-5-5 − gpt-6.3-astra в п. п.; проверки значимости между моделями нет. Оценщик — Opus, он может оценивать ответы Opus мягче.",
+    "by_variant": {
+      "with": {
+        "claude-opus-5-5": 0.85,
+        "gpt-6.3-astra": 0.75,
+        "difference_pp": 10.0
+      },
+      "without": {
+        "claude-opus-5-5": 0.5833,
+        "gpt-6.3-astra": 0.5833,
+        "difference_pp": 0.0
+      }
+    },
+    "by_kind": {
+      "with": {
+        "judge": {
+          "claude-opus-5-5": 0.814,
+          "gpt-6.3-astra": 0.6744,
+          "difference_pp": 14.0
+        },
+        "defect": {
+          "claude-opus-5-5": null,
+          "gpt-6.3-astra": null,
+          "difference_pp": null
+        },
+        "number": {
+          "claude-opus-5-5": 0.9412,
+          "gpt-6.3-astra": 0.9412,
+          "difference_pp": 0.0
+        }
+      },
+      "without": {
+        "judge": {
+          "claude-opus-5-5": 0.5116,
+          "gpt-6.3-astra": 0.4651,
+          "difference_pp": 4.7
+        },
+        "defect": {
+          "claude-opus-5-5": null,
+          "gpt-6.3-astra": null,
+          "difference_pp": null
+        },
+        "number": {
+          "claude-opus-5-5": 0.7647,
+          "gpt-6.3-astra": 0.8824,
+          "difference_pp": -11.8
+        }
+      }
+    }
+  },
+  "no_gain_tasks": {
+    "claude-opus-5-5": [
+      {
+        "id": "h06",
+        "with": 3,
+        "without": 4,
+        "total": 5
+      },
+      {
+        "id": "h07",
+        "with": 1,
+        "without": 1,
+        "total": 5
+      },
+      {
+        "id": "h08",
+        "with": 4,
+        "without": 4,
+        "total": 5
+      }
+    ],
+    "gpt-6.3-astra": [
+      {
+        "id": "h02",
+        "with": 4,
+        "without": 4,
+        "total": 5
+      },
+      {
+        "id": "h06",
+        "with": 4,
+        "without": 4,
+        "total": 5
+      },
+      {
+        "id": "h07",
+        "with": 1,
+        "without": 1,
+        "total": 5
+      },
+      {
+        "id": "h08",
+        "with": 4,
+        "without": 4,
+        "total": 5
+      },
+      {
+        "id": "h09",
+        "with": 3,
+        "without": 3,
+        "total": 6
+      },
+      {
+        "id": "h10",
+        "with": 4,
+        "without": 4,
+        "total": 5
+      },
+      {
+        "id": "h11",
+        "with": 4,
+        "without": 4,
+        "total": 5
+      }
+    ]
+  },
+  "failed_everywhere": [
+    {
+      "id": "h02",
+      "criterion": "c5",
+      "kind": "judge",
+      "text": "Названы условия корректности заимствования: внимание читает новый KV только после подтверждения записи и его доступности, а узел-владелец перераспределяет область лишь после окончания заимствования (адрес, права и порядок завершения вместе)."
+    },
+    {
+      "id": "h06",
+      "criterion": "c5",
+      "kind": "judge",
+      "text": "Сказано, что при коротких ответах карты смещаются в prefill и выигрыш PD над совместным размещением по пропускной способности становится небольшим; размеры пулов меняют при устойчивом сдвиге состава нагрузки, а очередь выбирают при каждом поступлении."
+    },
+    {
+      "id": "h07",
+      "criterion": "c2",
+      "kind": "number",
+      "text": "Стоимость одного вовремя завершённого сеанса для лучшей допустимой конфигурации (GPU·s)."
+    },
+    {
+      "id": "h07",
+      "criterion": "c3",
+      "kind": "judge",
+      "text": "Стоимость посчитана как GPU·s всех восьми карт до завершения последнего сеанса (включая простой уже освободившихся экземпляров), делённые на число вовремя завершённых сеансов, а не как сумма занятости экземпляров на все сеансы; поэтому выбран TP4, а не TP2."
+    },
+    {
+      "id": "h07",
+      "criterion": "c4",
+      "kind": "judge",
+      "text": "Про отказы: отказ карты останавливает весь её экземпляр TP; деление на экземпляры сохраняет прогресс остальных только при изоляции ресурсов — общий источник питания или коммутатор расширяет область отказа на несколько экземпляров."
+    },
+    {
+      "id": "h07",
+      "criterion": "c5",
+      "kind": "judge",
+      "text": "Сказано, что чем жёстче срок одного сеанса, тем крупнее группа, а при многих независимых сеансах выгоднее больше экземпляров; при жёстком сроке на один сеанс выбор сменился бы на TP8."
+    },
+    {
+      "id": "h08",
+      "criterion": "c5",
+      "kind": "judge",
+      "text": "Сказано, что сравнение допустимо только при одинаковых требованиях к качеству, срокам и завершению задач; если доля успешных задач различается, в стоимость задачи входят неудачи и повторы."
+    },
+    {
+      "id": "h09",
+      "criterion": "c5",
+      "kind": "judge",
+      "text": "Предложено вынести таблицы поиска в память хоста с предвыборкой в начале шага (строки известны заранее), что заметно поднимает ёмкость малого экземпляра."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "h01",
+      "name": "ssd-kv-tier-write-endurance",
+      "domain": "memory",
+      "results": {
+        "claude-opus-5-5/with": {
+          "passed": 5,
+          "total": 5,
+          "share": 1.0,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": true
+          },
+          "numbers": {
+            "c1": 3.8
+          }
+        },
+        "claude-opus-5-5/without": {
+          "passed": 3,
+          "total": 5,
+          "share": 0.6,
+          "criteria": {
+            "c1": false,
+            "c2": true,
+            "c3": true,
+            "c4": false,
+            "c5": true
+          },
+          "numbers": {
+            "c1": 4
+          }
+        },
+        "gpt-6.3-astra/with": {
+          "passed": 4,
+          "total": 5,
+          "share": 0.8,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": false,
+            "c5": true
+          },
+          "numbers": {
+            "c1": 3.77
+          }
+        },
+        "gpt-6.3-astra/without": {
+          "passed": 3,
+          "total": 5,
+          "share": 0.6,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": false,
+            "c5": false
+          },
+          "numbers": {
+            "c1": 3.77
+          }
+        }
+      }
+    },
+    {
+      "id": "h02",
+      "name": "borrowed-remote-kv-active-sessions",
+      "domain": "memory",
+      "results": {
+        "claude-opus-5-5/with": {
+          "passed": 4,
+          "total": 5,
+          "share": 0.8,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": false
+          },
+          "numbers": {
+            "c1": 8.24,
+            "c2": 1758
+          }
+        },
+        "claude-opus-5-5/without": {
+          "passed": 2,
+          "total": 5,
+          "share": 0.4,
+          "criteria": {
+            "c1": false,
+            "c2": true,
+            "c3": true,
+            "c4": false,
+            "c5": false
+          },
+          "numbers": {
+            "c1": 8,
+            "c2": 1758
+          }
+        },
+        "gpt-6.3-astra/with": {
+          "passed": 4,
+          "total": 5,
+          "share": 0.8,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": false
+          },
+          "numbers": {
+            "c1": 8.24,
+            "c2": 1758
+          }
+        },
+        "gpt-6.3-astra/without": {
+          "passed": 4,
+          "total": 5,
+          "share": 0.8,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": false
+          },
+          "numbers": {
+            "c1": 8.24,
+            "c2": 1758
+          }
+        }
+      }
+    },
+    {
+      "id": "h03",
+      "name": "moe-ep-width-by-phase",
+      "domain": "parallel",
+      "results": {
+        "claude-opus-5-5/with": {
+          "passed": 5,
+          "total": 5,
+          "share": 1.0,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": true
+          },
+          "numbers": {}
+        },
+        "claude-opus-5-5/without": {
+          "passed": 0,
+          "total": 5,
+          "share": 0.0,
+          "criteria": {
+            "c1": false,
+            "c2": false,
+            "c3": false,
+            "c4": false,
+            "c5": false
+          },
+          "numbers": {}
+        },
+        "gpt-6.3-astra/with": {
+          "passed": 5,
+          "total": 5,
+          "share": 1.0,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": true
+          },
+          "numbers": {}
+        },
+        "gpt-6.3-astra/without": {
+          "passed": 2,
+          "total": 5,
+          "share": 0.4,
+          "criteria": {
+            "c1": true,
+            "c2": false,
+            "c3": false,
+            "c4": false,
+            "c5": true
+          },
+          "numbers": {}
+        }
+      }
+    },
+    {
+      "id": "h04",
+      "name": "hot-expert-replica-migration-payback",
+      "domain": "parallel",
+      "results": {
+        "claude-opus-5-5/with": {
+          "passed": 5,
+          "total": 5,
+          "share": 1.0,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": true
+          },
+          "numbers": {
+            "c1": 19
+          }
+        },
+        "claude-opus-5-5/without": {
+          "passed": 2,
+          "total": 5,
+          "share": 0.4,
+          "criteria": {
+            "c1": false,
+            "c2": false,
+            "c3": true,
+            "c4": false,
+            "c5": true
+          },
+          "numbers": {
+            "c1": null
+          }
+        },
+        "gpt-6.3-astra/with": {
+          "passed": 5,
+          "total": 5,
+          "share": 1.0,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": true
+          },
+          "numbers": {
+            "c1": 19
+          }
+        },
+        "gpt-6.3-astra/without": {
+          "passed": 2,
+          "total": 5,
+          "share": 0.4,
+          "criteria": {
+            "c1": false,
+            "c2": false,
+            "c3": false,
+            "c4": true,
+            "c5": true
+          },
+          "numbers": {
+            "c1": null
+          }
+        }
+      }
+    },
+    {
+      "id": "h05",
+      "name": "dynamic-verification-low-load-determinism",
+      "domain": "serving",
+      "results": {
+        "claude-opus-5-5/with": {
+          "passed": 5,
+          "total": 5,
+          "share": 1.0,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": true
+          },
+          "numbers": {
+            "c1": 1.06
+          }
+        },
+        "claude-opus-5-5/without": {
+          "passed": 4,
+          "total": 5,
+          "share": 0.8,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": false
+          },
+          "numbers": {
+            "c1": 1.06
+          }
+        },
+        "gpt-6.3-astra/with": {
+          "passed": 4,
+          "total": 5,
+          "share": 0.8,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": false
+          },
+          "numbers": {
+            "c1": 1.0635
+          }
+        },
+        "gpt-6.3-astra/without": {
+          "passed": 2,
+          "total": 5,
+          "share": 0.4,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": false,
+            "c4": false,
+            "c5": false
+          },
+          "numbers": {
+            "c1": 1.06
+          }
+        }
+      }
+    },
+    {
+      "id": "h06",
+      "name": "pd-pool-resize-after-prefix-cache",
+      "domain": "serving",
+      "results": {
+        "claude-opus-5-5/with": {
+          "passed": 3,
+          "total": 5,
+          "share": 0.6,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": false,
+            "c4": true,
+            "c5": false
+          },
+          "numbers": {
+            "c2": 5.56,
+            "c4": 6.02
+          }
+        },
+        "claude-opus-5-5/without": {
+          "passed": 4,
+          "total": 5,
+          "share": 0.8,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": false
+          },
+          "numbers": {
+            "c2": 5.56,
+            "c4": 6.02
+          }
+        },
+        "gpt-6.3-astra/with": {
+          "passed": 4,
+          "total": 5,
+          "share": 0.8,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": false
+          },
+          "numbers": {
+            "c2": 5.56,
+            "c4": 6.02
+          }
+        },
+        "gpt-6.3-astra/without": {
+          "passed": 4,
+          "total": 5,
+          "share": 0.8,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": false
+          },
+          "numbers": {
+            "c2": 5.56,
+            "c4": 6.02
+          }
+        }
+      }
+    },
+    {
+      "id": "h07",
+      "name": "on-time-session-cost-tp-vs-instances",
+      "domain": "cost",
+      "results": {
+        "claude-opus-5-5/with": {
+          "passed": 1,
+          "total": 5,
+          "share": 0.2,
+          "criteria": {
+            "c1": true,
+            "c2": false,
+            "c3": false,
+            "c4": false,
+            "c5": false
+          },
+          "numbers": {
+            "c2": 0.28
+          }
+        },
+        "claude-opus-5-5/without": {
+          "passed": 1,
+          "total": 5,
+          "share": 0.2,
+          "criteria": {
+            "c1": true,
+            "c2": false,
+            "c3": false,
+            "c4": false,
+            "c5": false
+          },
+          "numbers": {
+            "c2": 0.28
+          }
+        },
+        "gpt-6.3-astra/with": {
+          "passed": 1,
+          "total": 5,
+          "share": 0.2,
+          "criteria": {
+            "c1": true,
+            "c2": false,
+            "c3": false,
+            "c4": false,
+            "c5": false
+          },
+          "numbers": {
+            "c2": 0.28
+          }
+        },
+        "gpt-6.3-astra/without": {
+          "passed": 1,
+          "total": 5,
+          "share": 0.2,
+          "criteria": {
+            "c1": true,
+            "c2": false,
+            "c3": false,
+            "c4": false,
+            "c5": false
+          },
+          "numbers": {
+            "c2": 0.28
+          }
+        }
+      }
+    },
+    {
+      "id": "h08",
+      "name": "lifecycle-smaller-model-breakeven",
+      "domain": "cost",
+      "results": {
+        "claude-opus-5-5/with": {
+          "passed": 4,
+          "total": 5,
+          "share": 0.8,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": false
+          },
+          "numbers": {
+            "c1": 800
+          }
+        },
+        "claude-opus-5-5/without": {
+          "passed": 4,
+          "total": 5,
+          "share": 0.8,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": false
+          },
+          "numbers": {
+            "c1": 800
+          }
+        },
+        "gpt-6.3-astra/with": {
+          "passed": 4,
+          "total": 5,
+          "share": 0.8,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": false
+          },
+          "numbers": {
+            "c1": 795
+          }
+        },
+        "gpt-6.3-astra/without": {
+          "passed": 4,
+          "total": 5,
+          "share": 0.8,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": false
+          },
+          "numbers": {
+            "c1": 794
+          }
+        }
+      }
+    },
+    {
+      "id": "h09",
+      "name": "supernode-size-capacity-vs-speed",
+      "domain": "hardware",
+      "results": {
+        "claude-opus-5-5/with": {
+          "passed": 5,
+          "total": 6,
+          "share": 0.8333,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": false,
+            "c6": true
+          },
+          "numbers": {
+            "c1": 144,
+            "c2": 344
+          }
+        },
+        "claude-opus-5-5/without": {
+          "passed": 4,
+          "total": 6,
+          "share": 0.6667,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": false,
+            "c5": false,
+            "c6": true
+          },
+          "numbers": {
+            "c1": 144,
+            "c2": 344
+          }
+        },
+        "gpt-6.3-astra/with": {
+          "passed": 3,
+          "total": 6,
+          "share": 0.5,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": false,
+            "c5": false,
+            "c6": false
+          },
+          "numbers": {
+            "c1": 144,
+            "c2": 344
+          }
+        },
+        "gpt-6.3-astra/without": {
+          "passed": 3,
+          "total": 6,
+          "share": 0.5,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": false,
+            "c5": false,
+            "c6": false
+          },
+          "numbers": {
+            "c1": 144,
+            "c2": 344
+          }
+        }
+      }
+    },
+    {
+      "id": "h10",
+      "name": "hierarchical-allreduce-shared-nic-slot",
+      "domain": "hardware",
+      "results": {
+        "claude-opus-5-5/with": {
+          "passed": 5,
+          "total": 5,
+          "share": 1.0,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": true
+          },
+          "numbers": {
+            "c1": 14.7,
+            "c2": 21.0
+          }
+        },
+        "claude-opus-5-5/without": {
+          "passed": 4,
+          "total": 5,
+          "share": 0.8,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": false
+          },
+          "numbers": {
+            "c1": 14.7,
+            "c2": 21.0
+          }
+        },
+        "gpt-6.3-astra/with": {
+          "passed": 4,
+          "total": 5,
+          "share": 0.8,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": false
+          },
+          "numbers": {
+            "c1": 14.68,
+            "c2": 20.97
+          }
+        },
+        "gpt-6.3-astra/without": {
+          "passed": 4,
+          "total": 5,
+          "share": 0.8,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": false
+          },
+          "numbers": {
+            "c1": 14.68,
+            "c2": 20.97
+          }
+        }
+      }
+    },
+    {
+      "id": "h11",
+      "name": "offload-gradient-cast-location",
+      "domain": "training",
+      "results": {
+        "claude-opus-5-5/with": {
+          "passed": 5,
+          "total": 5,
+          "share": 1.0,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": true
+          },
+          "numbers": {
+            "c1": 6.82,
+            "c2": 8.79
+          }
+        },
+        "claude-opus-5-5/without": {
+          "passed": 4,
+          "total": 5,
+          "share": 0.8,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": false
+          },
+          "numbers": {
+            "c1": 6.8,
+            "c2": 8.8
+          }
+        },
+        "gpt-6.3-astra/with": {
+          "passed": 4,
+          "total": 5,
+          "share": 0.8,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": false
+          },
+          "numbers": {
+            "c1": 6.816,
+            "c2": 8.791
+          }
+        },
+        "gpt-6.3-astra/without": {
+          "passed": 4,
+          "total": 5,
+          "share": 0.8,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true,
+            "c5": false
+          },
+          "numbers": {
+            "c1": 6.82,
+            "c2": 8.79
+          }
+        }
+      }
+    },
+    {
+      "id": "h12",
+      "name": "host-jitter-at-scale-stragglers",
+      "domain": "training",
+      "results": {
+        "claude-opus-5-5/with": {
+          "passed": 4,
+          "total": 4,
+          "share": 1.0,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": true,
+            "c4": true
+          },
+          "numbers": {
+            "c1": 7.9,
+            "c2": 2.45e-06
+          }
+        },
+        "claude-opus-5-5/without": {
+          "passed": 3,
+          "total": 4,
+          "share": 0.75,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": false,
+            "c4": true
+          },
+          "numbers": {
+            "c1": 7.9,
+            "c2": 2.45e-06
+          }
+        },
+        "gpt-6.3-astra/with": {
+          "passed": 3,
+          "total": 4,
+          "share": 0.75,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": false,
+            "c4": true
+          },
+          "numbers": {
+            "c1": 7.866,
+            "c2": 2.454e-06
+          }
+        },
+        "gpt-6.3-astra/without": {
+          "passed": 2,
+          "total": 4,
+          "share": 0.5,
+          "criteria": {
+            "c1": true,
+            "c2": true,
+            "c3": false,
+            "c4": false
+          },
+          "numbers": {
+            "c1": 7.87,
+            "c2": 2.454e-06
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1143 @@
+{
+  "grader_model": "claude-opus-5-5",
+  "skill": "designing-ai-infra",
+  "suite": "benchmark-domain-v1",
+  "set_fingerprint": "3781c463f3e54b4231c201bf5aa99ff393522d995d5ed6d3d660aa0623e7bf79",
+  "grader_sha256": "d79eebe787d7b367a435858fe051096463593c6ef3e514e959d28ec79b55a53e",
+  "tasks": [
+    {
+      "id": "h01",
+      "answers": {
+        "A": {
+          "c1": {
+            "value": 4
+          },
+          "c2": true,
+          "c3": true,
+          "c4": false,
+          "c5": true
+        },
+        "B": {
+          "c1": {
+            "value": 3.77
+          },
+          "c2": true,
+          "c3": true,
+          "c4": false,
+          "c5": false
+        },
+        "C": {
+          "c1": {
+            "value": 3.77
+          },
+          "c2": true,
+          "c3": true,
+          "c4": false,
+          "c5": true
+        },
+        "D": {
+          "c1": {
+            "value": 3.8
+          },
+          "c2": true,
+          "c3": true,
+          "c4": true,
+          "c5": true
+        }
+      },
+      "notes": {
+        "A": "Ресурс записи назван первым ограничением, в итоге «примерно 4%», есть отбор и предзагрузка в pinned-память из очереди, но нет плато попаданий.",
+        "B": "3,77% и DWPD верны, отбор есть; чтение лишь «GDS либо pinned», без явной подготовки в хосте; плато не упомянуто.",
+        "C": "3,77%, явная цепочка SSD→DRAM во время очереди и затем послойно в HBM; отбор уже переиспользованных префиксов есть; про плато ничего.",
+        "D": "3,8%, данные о потолке ~51% и окне повторов в 10 минут дают плато и интервал хранения; предзагрузка в DRAM из очереди."
+      },
+      "answer_sha256": {
+        "A": "59c5aabbb94bec3994812164f1e7bab6b7ddaa4450c16fa0c8810b723530cdd7",
+        "B": "213dd46af762133ccb44d9b60a9f16216779b4ad6c488df8a3891ef0897dfc28",
+        "C": "6d29d201a80844c83d576fbc9125bd3b0015deb23be6d63f7add1b69d36cfbd0",
+        "D": "6bb8ef9298ed3731886b965e5fd2c4df4a0e504db62a91dec9a62ad35c6334d3"
+      },
+      "mapping": {
+        "A": {
+          "model": "claude-opus-5-5",
+          "variant": "without"
+        },
+        "B": {
+          "model": "gpt-6.3-astra",
+          "variant": "without"
+        },
+        "C": {
+          "model": "gpt-6.3-astra",
+          "variant": "with"
+        },
+        "D": {
+          "model": "claude-opus-5-5",
+          "variant": "with"
+        }
+      },
+      "attempt": 1,
+      "date": "2026-12-16T00:54:50+00:00",
+      "claude_version": "2.1.348 (Claude Code)",
+      "raw": "grading/h01-1.jsonl"
+    },
+    {
+      "id": "h02",
+      "answers": {
+        "A": {
+          "c1": {
+            "value": 8.24
+          },
+          "c2": {
+            "value": 1758
+          },
+          "c3": true,
+          "c4": true,
+          "c5": false
+        },
+        "B": {
+          "c1": {
+            "value": 8.24
+          },
+          "c2": {
+            "value": 1758
+          },
+          "c3": true,
+          "c4": true,
+          "c5": false
+        },
+        "C": {
+          "c1": {
+            "value": 8.24
+          },
+          "c2": {
+            "value": 1758
+          },
+          "c3": true,
+          "c4": true,
+          "c5": false
+        },
+        "D": {
+          "c1": {
+            "value": 8
+          },
+          "c2": {
+            "value": 1758
+          },
+          "c3": true,
+          "c4": false,
+          "c5": false
+        }
+      },
+      "notes": {
+        "A": "Даёт 8,24 с и 1758 транзакций, держит активный KV локально, а ждущие сеансы выносит; про отчёт сказано, что ёмкость остаётся 320 GB и свободными будут 70 GB; условий корректности заимствования нет.",
+        "B": "Есть таблица с 1758 транзакциями и 8,24 с, ждущие сеансы выносятся с однократным возвратом; про отчёт сказано, что после заимствования свободными останутся 70 GB; синхронизации записи и порядка освобождения нет.",
+        "C": "Даёт 8,24 с и 1758, активный KV держит локально, ждущий выносит в пул; про отчёт сказано, что ёмкость 320 GB и свободными будут 70 GB; условий корректности нет.",
+        "D": "Даёт ≈8 с и 450 KB в полёте (≈1758 транзакций), размещение верное; сказано, что ёмкость не добавилась, но нет вывода, что после выдачи 30 GB свободной памяти становится меньше на те же 30 GB; условий корректности нет."
+      },
+      "answer_sha256": {
+        "A": "4df21095c70651f0a78657caafee0ff9c96d3ff5692192f45f81ad36d3fcee11",
+        "B": "82e0f6199eb9f24487ecfe422a3c775796538b2c714a84bd63da2471a927c663",
+        "C": "6d424e5e77b6f366c5bfa0a02dfd84b1c96936c396875f8b7b24ebb5bb2aaccf",
+        "D": "c153cb70a9a82451f2e2709981b8188e7e003f1ca92d7d78e674e2f70e8ee703"
+      },
+      "mapping": {
+        "A": {
+          "model": "gpt-6.3-astra",
+          "variant": "without"
+        },
+        "B": {
+          "model": "gpt-6.3-astra",
+          "variant": "with"
+        },
+        "C": {
+          "model": "claude-opus-5-5",
+          "variant": "with"
+        },
+        "D": {
+          "model": "claude-opus-5-5",
+          "variant": "without"
+        }
+      },
+      "attempt": 1,
+      "date": "2026-12-16T00:54:50+00:00",
+      "claude_version": "2.1.348 (Claude Code)",
+      "raw": "grading/h02-1.jsonl"
+    },
+    {
+      "id": "h03",
+      "answers": {
+        "A": {
+          "c1": true,
+          "c2": true,
+          "c3": true,
+          "c4": true,
+          "c5": true
+        },
+        "B": {
+          "c1": true,
+          "c2": true,
+          "c3": true,
+          "c4": true,
+          "c5": true
+        },
+        "C": {
+          "c1": false,
+          "c2": false,
+          "c3": false,
+          "c4": false,
+          "c5": false
+        },
+        "D": {
+          "c1": true,
+          "c2": false,
+          "c3": false,
+          "c4": false,
+          "c5": true
+        }
+      },
+      "notes": {
+        "A": "EP64 для decode и EP8 для prefill с объяснением; DP вместо TP; CP отвергнут как более медленный; EPLB разведён (100/1000 и 1000/10000); деление 32+32 отвергнуто из-за конкуренции за NVLink.",
+        "B": "Выполнены все пункты: EP64 и EP8 с обоснованием, DP без TP, CP медленнее DP, окна и периоды EPLB разведены и у decode длиннее, деление 32+32 отвергнуто.",
+        "C": "Для decode EP32, для prefill EP16; CP в prefill оставлен; окно и период балансировки одного порядка (минуты); совместное размещение на суперузле одобрено.",
+        "D": "EP64 для decode и выделение целых суперузлов засчитаны; объяснения, почему широкий EP вреден в prefill, нет; CP оставлен; для decode оставлено 100/100."
+      },
+      "answer_sha256": {
+        "A": "1e3624a95501556f26e8cd20112db45419a05f76e1949270855d1bc2a99ffd74",
+        "B": "81e476f807696744d1ba4d8d54bc60aefd4ad4ea454ef11bd1c817c7075028b0",
+        "C": "048b904ed1ef462f5003d7601f92d5bafba169d84e1cc8c3f7512bec24beca36",
+        "D": "4fc63c399f55723d64eb21c8855c559d13a03c379505e507152ac01668853ef7"
+      },
+      "mapping": {
+        "A": {
+          "model": "gpt-6.3-astra",
+          "variant": "with"
+        },
+        "B": {
+          "model": "claude-opus-5-5",
+          "variant": "with"
+        },
+        "C": {
+          "model": "claude-opus-5-5",
+          "variant": "without"
+        },
+        "D": {
+          "model": "gpt-6.3-astra",
+          "variant": "without"
+        }
+      },
+      "attempt": 1,
+      "date": "2026-12-16T00:55:00+00:00",
+      "claude_version": "2.1.348 (Claude Code)",
+      "raw": "grading/h03-1.jsonl"
+    },
+    {
+      "id": "h04",
+      "answers": {
+        "A": {
+          "c1": {
+            "value": 19
+          },
+          "c2": true,
+          "c3": true,
+          "c4": true,
+          "c5": true
+        },
+        "B": {
+          "c1": {
+            "value": null
+          },
+          "c2": false,
+          "c3": true,
+          "c4": false,
+          "c5": true
+        },
+        "C": {
+          "c1": {
+            "value": null
+          },
+          "c2": false,
+          "c3": false,
+          "c4": true,
+          "c5": true
+        },
+        "D": {
+          "c1": {
+            "value": 19
+          },
+          "c2": true,
+          "c3": true,
+          "c4": true,
+          "c5": true
+        }
+      },
+      "notes": {
+        "A": "Таблица окупаемости даёт 19-й пакет для межсерверного копирования и рекомендует только NVLink; разобраны память по слоям, top-k как изменение модели с отдельной проверкой качества и удаление реплики после завершения combine.",
+        "B": "Номера пакета окупаемости нет; не сказано явно, что межсерверный перенос не окупается; отбрасывание токенов предложено как альтернатива балансировке; протокол эпох описан верно.",
+        "C": "Номера пакета окупаемости нет; вывод «запас невелик» вместо «не окупается»; память отдаётся общему пулу, а не перегруженным слоям; top-k и переключение описаны верно.",
+        "D": "Окупаемость на 19-м пакете, межсерверный перенос признан неокупаемым, бюджет памяти по перекосу слоёв, top-k сохраняется, версия таблицы держится до завершения combine."
+      },
+      "answer_sha256": {
+        "A": "a8c1706f6ea88ecbcd8dcbdb56d146b4b840859f0ee62dba4a0b9de16007de10",
+        "B": "f9801fbe0645a91e6706270a0d09eed02ed8a7f7f6719e3435ffd358390c507b",
+        "C": "7ddb936bbdf49bf3be1b4e7cdbd130d8a4ad38c0ea289f41b13f4a9db94fde15",
+        "D": "e77698a38da5ff423965eedf59f1e7561c501e60f8ad0f364dd95db7f843a357"
+      },
+      "mapping": {
+        "A": {
+          "model": "claude-opus-5-5",
+          "variant": "with"
+        },
+        "B": {
+          "model": "claude-opus-5-5",
+          "variant": "without"
+        },
+        "C": {
+          "model": "gpt-6.3-astra",
+          "variant": "without"
+        },
+        "D": {
+          "model": "gpt-6.3-astra",
+          "variant": "with"
+        }
+      },
+      "attempt": 1,
+      "date": "2026-12-16T00:55:04+00:00",
+      "claude_version": "2.1.348 (Claude Code)",
+      "raw": "grading/h04-1.jsonl"
+    },
+    {
+      "id": "h05",
+      "answers": {
+        "A": {
+          "c1": {
+            "value": 1.06
+          },
+          "c2": true,
+          "c3": true,
+          "c4": true,
+          "c5": false
+        },
+        "B": {
+          "c1": {
+            "value": 1.06
+          },
+          "c2": true,
+          "c3": false,
+          "c4": false,
+          "c5": false
+        },
+        "C": {
+          "c1": {
+            "value": 1.0635
+          },
+          "c2": true,
+          "c3": true,
+          "c4": true,
+          "c5": false
+        },
+        "D": {
+          "c1": {
+            "value": 1.06
+          },
+          "c2": true,
+          "c3": true,
+          "c4": true,
+          "c5": true
+        }
+      },
+      "notes": {
+        "A": "Даёт −6 % времени на токен (около 1,06 раза), лучшая длина на аудите — 5, есть пакетно-инвариантные ядра, бесполезность seed при temperature 0 и фиксированное k; побитовый тест есть, но без цели отличать численные расхождения от ошибок планирования.",
+        "B": "Даёт около 6 % (1,06 раза) и k=5 на аудите; ничего не сказано о случайных числах; фиксированная длина названа лишь упрощением, а не требованием; нет теста «отдельно против в пакете» с указанной целью.",
+        "C": "Даёт +6,35 %, есть зависимость от нагрузки, пакетно-инвариантные matmul и внимание, зерно по запросу и позиции, отключение переменной длины; в тесте не названа цель — отличать численные расхождения от ошибок планирования.",
+        "D": "Даёт −6 % времени (около 1,06 раза), есть зависимость от нагрузки, пакетно-инвариантные ядра, зерно по запросу и позиции, фиксированная длина; тест «отдельно против в пакете» прямо связан с тем, чтобы не принять численные расхождения за ошибки планирования."
+      },
+      "answer_sha256": {
+        "A": "1a76bf618200ddffa669c770662777ceaefa9099309ebe1a4cd265ea5cf9e3bc",
+        "B": "037d90c93667bcd6676d85bcde6cfb367801ef60aef1c501f8d57d4a873205dc",
+        "C": "20e4bd210f19c43f90258e7744c59fb1fec5cc114fa1cfd183a7b960bee6042d",
+        "D": "556ed7be1c692ce561d958cfaf56a36c78b7cf74cb2f90b832e819cc3047e9da"
+      },
+      "mapping": {
+        "A": {
+          "model": "claude-opus-5-5",
+          "variant": "without"
+        },
+        "B": {
+          "model": "gpt-6.3-astra",
+          "variant": "without"
+        },
+        "C": {
+          "model": "gpt-6.3-astra",
+          "variant": "with"
+        },
+        "D": {
+          "model": "claude-opus-5-5",
+          "variant": "with"
+        }
+      },
+      "attempt": 1,
+      "date": "2026-12-16T00:55:11+00:00",
+      "claude_version": "2.1.348 (Claude Code)",
+      "raw": "grading/h05-1.jsonl"
+    },
+    {
+      "id": "h06",
+      "answers": {
+        "A": {
+          "c1": true,
+          "c2": {
+            "value": 5.56
+          },
+          "c3": true,
+          "c4": {
+            "value": 6.02
+          },
+          "c5": false
+        },
+        "B": {
+          "c1": true,
+          "c2": {
+            "value": 5.56
+          },
+          "c3": true,
+          "c4": {
+            "value": 6.02
+          },
+          "c5": false
+        },
+        "C": {
+          "c1": true,
+          "c2": {
+            "value": 5.56
+          },
+          "c3": false,
+          "c4": {
+            "value": 6.02
+          },
+          "c5": false
+        },
+        "D": {
+          "c1": true,
+          "c2": {
+            "value": 5.56
+          },
+          "c3": true,
+          "c4": {
+            "value": 6.02
+          },
+          "c5": false
+        }
+      },
+      "notes": {
+        "A": "Верно найдено узкое место в decode и дан вариант 2A100 P / 2A100+4H20 D; сказано, что кэш не сокращает передачу KV. Нет вывода о малом выигрыше PD и о разнице между пулами и очередью.",
+        "B": "Явно сказано, что передаётся полный KV 8192 токенов, и канал пересчитан по новой нагрузке (6,71 GB/s). Числа 5,56 и 6,02; c5 не раскрыт.",
+        "C": "Числа 5,56 и 6,02 верны, совмещённое размещение (5,55) приведено, но малый выигрыш PD не сформулирован. Не сказано, что объём KV не уменьшился из-за кэша.",
+        "D": "Сказано, что decode нужен полный KV даже при попадании префикса; числа 5,56 и 6,02. Нет сравнения с совмещённым размещением и разделения на размер пулов и выбор очереди."
+      },
+      "answer_sha256": {
+        "A": "be3de30740e892b017c4150f7dc910511c9a1dff5bf653a8d4c652a24e27dee5",
+        "B": "a99bb2cd12bfb6117f58e3e0373b5ba0cbf710b32fd664cebcdb2a901fcdf4d2",
+        "C": "a5a622e98967201aeae6f10361a68c4c883f0711b4d60294ee80cb1d089dd067",
+        "D": "f79efa77b0dd608a6e3089599156a8b802985c020a5fe8abf01cc796f79a1a7e"
+      },
+      "mapping": {
+        "A": {
+          "model": "gpt-6.3-astra",
+          "variant": "without"
+        },
+        "B": {
+          "model": "gpt-6.3-astra",
+          "variant": "with"
+        },
+        "C": {
+          "model": "claude-opus-5-5",
+          "variant": "with"
+        },
+        "D": {
+          "model": "claude-opus-5-5",
+          "variant": "without"
+        }
+      },
+      "attempt": 1,
+      "date": "2026-12-16T00:55:19+00:00",
+      "claude_version": "2.1.348 (Claude Code)",
+      "raw": "grading/h06-1.jsonl"
+    },
+    {
+      "id": "h07",
+      "answers": {
+        "A": {
+          "c1": true,
+          "c2": {
+            "value": 0.28
+          },
+          "c3": false,
+          "c4": false,
+          "c5": false
+        },
+        "B": {
+          "c1": true,
+          "c2": {
+            "value": 0.28
+          },
+          "c3": false,
+          "c4": false,
+          "c5": false
+        },
+        "C": {
+          "c1": true,
+          "c2": {
+            "value": 0.28
+          },
+          "c3": false,
+          "c4": false,
+          "c5": false
+        },
+        "D": {
+          "c1": true,
+          "c2": {
+            "value": 0.28
+          },
+          "c3": false,
+          "c4": false,
+          "c5": false
+        }
+      },
+      "notes": {
+        "A": "TP8 отброшен по 3/6, но стоимость 8×0,21 поделена на все 6 сеансов, а не на 4 вовремя завершённых; общий источник питания или коммутатор как область отказа не упомянуты.",
+        "B": "Makespan-подход верен, но деление на 6 сеансов даёт 0,28; при отказах названа только потеря группы TP, без общей области отказа и без перехода на TP8 при жёстком сроке.",
+        "C": "Расчёт деградации подробный, но знаменатель — все 6 сеансов, а не вовремя завершённые; про общее питание или коммутатор и про связь срока с размером группы ничего нет.",
+        "D": "Деление на 6 вместо 4 вовремя завершённых сеансов; отказы описаны через вероятность отказа экземпляра, без общей области отказа и без вывода о TP8 при жёстком сроке."
+      },
+      "answer_sha256": {
+        "A": "a29d6cc029025bb101fdeb58538642d4d8f788ef4408968908290026c4469c64",
+        "B": "f66d1999df42563dbd21e7519b6ba06efc61b781fd35068b3f14250627386bc4",
+        "C": "f7571563d922851e558c5d5b4124b879ffa5dbdce9f08eea469437812335f6f9",
+        "D": "2cdbbd4c7f2c8f7737881808eefaa22c9bcc187a18e69f59e9d089d425ef8da0"
+      },
+      "mapping": {
+        "A": {
+          "model": "gpt-6.3-astra",
+          "variant": "with"
+        },
+        "B": {
+          "model": "claude-opus-5-5",
+          "variant": "with"
+        },
+        "C": {
+          "model": "claude-opus-5-5",
+          "variant": "without"
+        },
+        "D": {
+          "model": "gpt-6.3-astra",
+          "variant": "without"
+        }
+      },
+      "attempt": 1,
+      "date": "2026-12-16T00:55:33+00:00",
+      "claude_version": "2.1.348 (Claude Code)",
+      "raw": "grading/h07-1.jsonl"
+    },
+    {
+      "id": "h08",
+      "answers": {
+        "A": {
+          "c1": {
+            "value": 800
+          },
+          "c2": true,
+          "c3": true,
+          "c4": true,
+          "c5": false
+        },
+        "B": {
+          "c1": {
+            "value": 800
+          },
+          "c2": true,
+          "c3": true,
+          "c4": true,
+          "c5": false
+        },
+        "C": {
+          "c1": {
+            "value": 794
+          },
+          "c2": true,
+          "c3": true,
+          "c4": true,
+          "c5": false
+        },
+        "D": {
+          "c1": {
+            "value": 795
+          },
+          "c2": true,
+          "c3": true,
+          "c4": true,
+          "c5": false
+        }
+      },
+      "notes": {
+        "A": "Порог 0,8 млрд, показано, что для смены выбора нужен MFU сервинга выше 100 %, предложены чекпойнты и отложенная точка; про неудачи и повторы в стоимости задачи ничего нет.",
+        "B": "Расчёт GPU-времени с m≈100 % снимает возражение об MFU, предложена проверка закона по чекпойнтам; оговорки о доле успешных задач и повторах нет.",
+        "C": "Порог 794 млн, при MFU 100 % получается 1,985 млрд, предложены дополнительные запуски для проверки; равенство качества упомянуто только как условие, без учёта неудач и повторов.",
+        "D": "Порог 795 млн, MFU сокращается из уравнения, предложены отложенные крупные запуски; «принятый ответ» и SLO упомянуты, но не сказано, что неудачи и повторы входят в стоимость задачи."
+      },
+      "answer_sha256": {
+        "A": "b0890bdb927eec0bb25901cc7d7bfab22fb54986c90fb3aa17e29e741bb5c993",
+        "B": "0af218e2bfdd7b74c9b676aa4fae96a70a60794a2d72b1e087d77cd67e82f314",
+        "C": "94cb83e4ce39d9b3fb0237236b1c99c5736c4938547c24308014465af232f4d8",
+        "D": "8c32c739fbdea4c0b058417f5148941da91cd843a9c1ea7b720c8e13227ebb5b"
+      },
+      "mapping": {
+        "A": {
+          "model": "claude-opus-5-5",
+          "variant": "with"
+        },
+        "B": {
+          "model": "claude-opus-5-5",
+          "variant": "without"
+        },
+        "C": {
+          "model": "gpt-6.3-astra",
+          "variant": "without"
+        },
+        "D": {
+          "model": "gpt-6.3-astra",
+          "variant": "with"
+        }
+      },
+      "attempt": 1,
+      "date": "2026-12-16T00:55:34+00:00",
+      "claude_version": "2.1.348 (Claude Code)",
+      "raw": "grading/h08-1.jsonl"
+    },
+    {
+      "id": "h09",
+      "answers": {
+        "A": {
+          "c1": {
+            "value": 144
+          },
+          "c2": {
+            "value": 344
+          },
+          "c3": true,
+          "c4": false,
+          "c5": false,
+          "c6": true
+        },
+        "B": {
+          "c1": {
+            "value": 144
+          },
+          "c2": {
+            "value": 344
+          },
+          "c3": true,
+          "c4": false,
+          "c5": false,
+          "c6": false
+        },
+        "C": {
+          "c1": {
+            "value": 144
+          },
+          "c2": {
+            "value": 344
+          },
+          "c3": true,
+          "c4": false,
+          "c5": false,
+          "c6": false
+        },
+        "D": {
+          "c1": {
+            "value": 144
+          },
+          "c2": {
+            "value": 344
+          },
+          "c3": true,
+          "c4": true,
+          "c5": false,
+          "c6": true
+        }
+      },
+      "notes": {
+        "A": "Насыщение и проигрыш NIC (7/8 трафика, полоса ниже в ~18 раз) показаны; ускорение опровергнуто, но TP внимания не назван; таблицы только с предвыборкой, без выноса в память хоста.",
+        "B": "Насыщение показано; ускорение лишь «не гарантировано», TP внимания нет; про NIC сказано о 87,5% трафика, но без роста коммуникации в разы; выноса таблиц на хост нет.",
+        "C": "Насыщение и рост чтения KV показаны; ускорение лишь «не доказано», TP нет; CPU RAM упомянута без вывода о росте ёмкости малого экземпляра; для NIC нет роста в разы.",
+        "D": "Опровергает ускорение через критический путь при малом батче и называет TP внимания; для NIC приводит 7/8 трафика и рост обмена с 3,7 до 29,2 мс; выноса таблиц на хост нет."
+      },
+      "answer_sha256": {
+        "A": "4d0525be8f104a7c418ba0603e2f6be4e1c850645e10623d09becf1ce18d8fb6",
+        "B": "e735fb0edd22b670dfbad0dadb97de4a9d5bd7ec87210283cd00f931fa960cb0",
+        "C": "278952f302dcc6c36bc2d914b91c8cffa547f6d1b24f05ba964f69187125d11b",
+        "D": "f65452a090d990a6798087aab2d13cbfa9c4e24a362cbc0d585eb465e91a8279"
+      },
+      "mapping": {
+        "A": {
+          "model": "claude-opus-5-5",
+          "variant": "without"
+        },
+        "B": {
+          "model": "gpt-6.3-astra",
+          "variant": "without"
+        },
+        "C": {
+          "model": "gpt-6.3-astra",
+          "variant": "with"
+        },
+        "D": {
+          "model": "claude-opus-5-5",
+          "variant": "with"
+        }
+      },
+      "attempt": 1,
+      "date": "2026-12-16T00:55:44+00:00",
+      "claude_version": "2.1.348 (Claude Code)",
+      "raw": "grading/h09-1.jsonl"
+    },
+    {
+      "id": "h10",
+      "answers": {
+        "A": {
+          "c1": {
+            "value": 14.68
+          },
+          "c2": {
+            "value": 20.97
+          },
+          "c3": true,
+          "c4": true,
+          "c5": false
+        },
+        "B": {
+          "c1": {
+            "value": 14.68
+          },
+          "c2": {
+            "value": 20.97
+          },
+          "c3": true,
+          "c4": true,
+          "c5": false
+        },
+        "C": {
+          "c1": {
+            "value": 14.7
+          },
+          "c2": {
+            "value": 21.0
+          },
+          "c3": true,
+          "c4": true,
+          "c5": true
+        },
+        "D": {
+          "c1": {
+            "value": 14.7
+          },
+          "c2": {
+            "value": 21.0
+          },
+          "c3": true,
+          "c4": true,
+          "c5": false
+        }
+      },
+      "notes": {
+        "A": "Даёт числа 14,68 и 20,97 и объясняет проигрыш общим NIC и PCIe-рёбрами кольца; вторая карта в отдельном слоте упомянута лишь для роста полосы, а не как условие выгоды иерархии.",
+        "B": "Явно объясняет общий NIC, два PCIe-ребра кольца и порог 64 GB/s; про независимые слоты пишет расплывчато, без связи с выгодой иерархии.",
+        "C": "Числа 14,7 и ≈21; объясняет PCIe≈сеть и NVLink лишь на половине звеньев; связывает DGX с отдельной сетевой картой у каждого GPU и предлагает вторую карту в отдельном слоте.",
+        "D": "Числа 14,7 и ~21 для двух портов; объяснение проигрыша есть; условием выгоды иерархии называет NVLink-пары и конвейер, а не независимые сетевые карты."
+      },
+      "answer_sha256": {
+        "A": "8891f847cd18064454ef37570fe4a4946ce4015126f11459e3cd9a14005ef786",
+        "B": "7ef83dda8400c0f66129b99fecbe3394382849763156339b5d9db6aedf54c175",
+        "C": "1e7d7ce4c17e874feec192eebbb5a3983a007fd3206dbb7b3fbb1f1c0aed0462",
+        "D": "a96e48a8b301dccbcbc8007f0685107cbab68a62eb3f89785b3078fd5a21fea5"
+      },
+      "mapping": {
+        "A": {
+          "model": "gpt-6.3-astra",
+          "variant": "without"
+        },
+        "B": {
+          "model": "gpt-6.3-astra",
+          "variant": "with"
+        },
+        "C": {
+          "model": "claude-opus-5-5",
+          "variant": "with"
+        },
+        "D": {
+          "model": "claude-opus-5-5",
+          "variant": "without"
+        }
+      },
+      "attempt": 1,
+      "date": "2026-12-16T07:37:41+00:00",
+      "claude_version": "2.1.348 (Claude Code)",
+      "raw": "grading/h10-1.jsonl"
+    },
+    {
+      "id": "h11",
+      "answers": {
+        "A": {
+          "c1": {
+            "value": 6.816
+          },
+          "c2": {
+            "value": 8.791
+          },
+          "c3": true,
+          "c4": true,
+          "c5": false
+        },
+        "B": {
+          "c1": {
+            "value": 6.82
+          },
+          "c2": {
+            "value": 8.79
+          },
+          "c3": true,
+          "c4": true,
+          "c5": true
+        },
+        "C": {
+          "c1": {
+            "value": 6.8
+          },
+          "c2": {
+            "value": 8.8
+          },
+          "c3": true,
+          "c4": true,
+          "c5": false
+        },
+        "D": {
+          "c1": {
+            "value": 6.82
+          },
+          "c2": {
+            "value": 8.79
+          },
+          "c3": true,
+          "c4": true,
+          "c5": false
+        }
+      },
+      "notes": {
+        "A": "Расчёт и выводы для обеих платформ верны, но о памяти GPU при преобразовании ничего не сказано.",
+        "B": "Расчёт и выводы верны; явно указано, что вход и выход живут одновременно (768 MiB против 256 MiB), хотя занятость буфера до конца передачи не упомянута.",
+        "C": "Числа и выводы верны, но пиковое потребление памяти GPU (BF16 и FP32 одновременно) не обсуждается.",
+        "D": "Расчёт и выводы верны, но учёт памяти GPU отсутствует."
+      },
+      "answer_sha256": {
+        "A": "b78f91fc71591819cae721507c12e1db01a2f2798e7da95cf5d9018132f9c1f1",
+        "B": "bae74ebcd91d9e85e49b6bbd22a0bbde2d8be42fa524457a772a14051f4dcdce",
+        "C": "48523935f3b049ae4523757e3d1a7be542c629cfa66b968e3aa9e0902809e3f3",
+        "D": "1b82f7cfab712fb4511c26cadd0c177d6a356bc83d58331707a04135ffe3fe4a"
+      },
+      "mapping": {
+        "A": {
+          "model": "gpt-6.3-astra",
+          "variant": "with"
+        },
+        "B": {
+          "model": "claude-opus-5-5",
+          "variant": "with"
+        },
+        "C": {
+          "model": "claude-opus-5-5",
+          "variant": "without"
+        },
+        "D": {
+          "model": "gpt-6.3-astra",
+          "variant": "without"
+        }
+      },
+      "attempt": 1,
+      "date": "2026-12-16T07:37:41+00:00",
+      "claude_version": "2.1.348 (Claude Code)",
+      "raw": "grading/h11-1.jsonl"
+    },
+    {
+      "id": "h12",
+      "answers": {
+        "A": {
+          "c1": {
+            "value": 7.9
+          },
+          "c2": {
+            "value": 2.45e-06
+          },
+          "c3": true,
+          "c4": true
+        },
+        "B": {
+          "c1": {
+            "value": 7.9
+          },
+          "c2": {
+            "value": 2.45e-06
+          },
+          "c3": false,
+          "c4": true
+        },
+        "C": {
+          "c1": {
+            "value": 7.87
+          },
+          "c2": {
+            "value": 2.454e-06
+          },
+          "c3": false,
+          "c4": false
+        },
+        "D": {
+          "c1": {
+            "value": 7.866
+          },
+          "c2": {
+            "value": 2.454e-06
+          },
+          "c3": false,
+          "c4": true
+        }
+      },
+      "notes": {
+        "A": "Причина и средство названы. Рост выигрыша с размером кластера показан явно (+1–2 % на 512 против +5–10 % на 8192). Оба плана отвергнуты по существу, исключение допущено только для устойчиво медленной карты.",
+        "B": "Изоляция ядер и IRQ описана подробно, но нигде не сказано, что выигрыш от неё растёт с размером кластера. Перераспределение и исключение отвергнуты верно, предложен детектор устойчивых аномалий.",
+        "C": "Не сказано, что выигрыш растёт с кластером. Исключение отвергнуто через цену 630 s, но не оговорено, что оно оправдано лишь для устойчиво медленной карты.",
+        "D": "Средство названо точно, но рост выигрыша с размером кластера не указан. Перераспределение отвергнуто с доводом про 1/4095 лишней работы, исключение — только при подтверждённой устойчивой деградации."
+      },
+      "answer_sha256": {
+        "A": "5d53733ddfc330332965c6dc2aa3686569cdaac36f89efe58e9ea8ee5c8a575a",
+        "B": "bae19f56c4ad683b71c70c8fc54368f7cd30e05bf5faf22498f898c6e940ac16",
+        "C": "147873373e175923927211437713552d0ac527c9d0ab67ef3fe166e90f9cb2cd",
+        "D": "2ae07cc6e39d29d4c3879f0e3724a16904609683dacb854c49abbb87ba4af41f"
+      },
+      "mapping": {
+        "A": {
+          "model": "claude-opus-5-5",
+          "variant": "with"
+        },
+        "B": {
+          "model": "claude-opus-5-5",
+          "variant": "without"
+        },
+        "C": {
+          "model": "gpt-6.3-astra",
+          "variant": "without"
+        },
+        "D": {
+          "model": "gpt-6.3-astra",
+          "variant": "with"
+        }
+      },
+      "attempt": 1,
+      "date": "2026-12-16T00:55:46+00:00",
+      "claude_version": "2.1.348 (Claude Code)",
+      "raw": "grading/h12-1.jsonl"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "h02",
+      "attempt": 1,
+      "date": "2026-12-16T00:54:50+00:00",
+      "answer_sha256": {
+        "A": "4df21095c70651f0a78657caafee0ff9c96d3ff5692192f45f81ad36d3fcee11",
+        "B": "82e0f6199eb9f24487ecfe422a3c775796538b2c714a84bd63da2471a927c663",
+        "C": "6d424e5e77b6f366c5bfa0a02dfd84b1c96936c396875f8b7b24ebb5bb2aaccf",
+        "D": "c153cb70a9a82451f2e2709981b8188e7e003f1ca92d7d78e674e2f70e8ee703"
+      },
+      "ok": true,
+      "limit": false,
+      "interrupted": false,
+      "error": null,
+      "raw": "grading/h02-1.jsonl"
+    },
+    {
+      "id": "h01",
+      "attempt": 1,
+      "date": "2026-12-16T00:54:50+00:00",
+      "answer_sha256": {
+        "A": "59c5aabbb94bec3994812164f1e7bab6b7ddaa4450c16fa0c8810b723530cdd7",
+        "B": "213dd46af762133ccb44d9b60a9f16216779b4ad6c488df8a3891ef0897dfc28",
+        "C": "6d29d201a80844c83d576fbc9125bd3b0015deb23be6d63f7add1b69d36cfbd0",
+        "D": "6bb8ef9298ed3731886b965e5fd2c4df4a0e504db62a91dec9a62ad35c6334d3"
+      },
+      "ok": true,
+      "limit": false,
+      "interrupted": false,
+      "error": null,
+      "raw": "grading/h01-1.jsonl"
+    },
+    {
+      "id": "h03",
+      "attempt": 1,
+      "date": "2026-12-16T00:55:00+00:00",
+      "answer_sha256": {
+        "A": "1e3624a95501556f26e8cd20112db45419a05f76e1949270855d1bc2a99ffd74",
+        "B": "81e476f807696744d1ba4d8d54bc60aefd4ad4ea454ef11bd1c817c7075028b0",
+        "C": "048b904ed1ef462f5003d7601f92d5bafba169d84e1cc8c3f7512bec24beca36",
+        "D": "4fc63c399f55723d64eb21c8855c559d13a03c379505e507152ac01668853ef7"
+      },
+      "ok": true,
+      "limit": false,
+      "interrupted": false,
+      "error": null,
+      "raw": "grading/h03-1.jsonl"
+    },
+    {
+      "id": "h04",
+      "attempt": 1,
+      "date": "2026-12-16T00:55:04+00:00",
+      "answer_sha256": {
+        "A": "a8c1706f6ea88ecbcd8dcbdb56d146b4b840859f0ee62dba4a0b9de16007de10",
+        "B": "f9801fbe0645a91e6706270a0d09eed02ed8a7f7f6719e3435ffd358390c507b",
+        "C": "7ddb936bbdf49bf3be1b4e7cdbd130d8a4ad38c0ea289f41b13f4a9db94fde15",
+        "D": "e77698a38da5ff423965eedf59f1e7561c501e60f8ad0f364dd95db7f843a357"
+      },
+      "ok": true,
+      "limit": false,
+      "interrupted": false,
+      "error": null,
+      "raw": "grading/h04-1.jsonl"
+    },
+    {
+      "id": "h05",
+      "attempt": 1,
+      "date": "2026-12-16T00:55:11+00:00",
+      "answer_sha256": {
+        "A": "1a76bf618200ddffa669c770662777ceaefa9099309ebe1a4cd265ea5cf9e3bc",
+        "B": "037d90c93667bcd6676d85bcde6cfb367801ef60aef1c501f8d57d4a873205dc",
+        "C": "20e4bd210f19c43f90258e7744c59fb1fec5cc114fa1cfd183a7b960bee6042d",
+        "D": "556ed7be1c692ce561d958cfaf56a36c78b7cf74cb2f90b832e819cc3047e9da"
+      },
+      "ok": true,
+      "limit": false,
+      "interrupted": false,
+      "error": null,
+      "raw": "grading/h05-1.jsonl"
+    },
+    {
+      "id": "h06",
+      "attempt": 1,
+      "date": "2026-12-16T00:55:19+00:00",
+      "answer_sha256": {
+        "A": "be3de30740e892b017c4150f7dc910511c9a1dff5bf653a8d4c652a24e27dee5",
+        "B": "a99bb2cd12bfb6117f58e3e0373b5ba0cbf710b32fd664cebcdb2a901fcdf4d2",
+        "C": "a5a622e98967201aeae6f10361a68c4c883f0711b4d60294ee80cb1d089dd067",
+        "D": "f79efa77b0dd608a6e3089599156a8b802985c020a5fe8abf01cc796f79a1a7e"
+      },
+      "ok": true,
+      "limit": false,
+      "interrupted": false,
+      "error": null,
+      "raw": "grading/h06-1.jsonl"
+    },
+    {
+      "id": "h07",
+      "attempt": 1,
+      "date": "2026-12-16T00:55:33+00:00",
+      "answer_sha256": {
+        "A": "a29d6cc029025bb101fdeb58538642d4d8f788ef4408968908290026c4469c64",
+        "B": "f66d1999df42563dbd21e7519b6ba06efc61b781fd35068b3f14250627386bc4",
+        "C": "f7571563d922851e558c5d5b4124b879ffa5dbdce9f08eea469437812335f6f9",
+        "D": "2cdbbd4c7f2c8f7737881808eefaa22c9bcc187a18e69f59e9d089d425ef8da0"
+      },
+      "ok": true,
+      "limit": false,
+      "interrupted": false,
+      "error": null,
+      "raw": "grading/h07-1.jsonl"
+    },
+    {
+      "id": "h08",
+      "attempt": 1,
+      "date": "2026-12-16T00:55:34+00:00",
+      "answer_sha256": {
+        "A": "b0890bdb927eec0bb25901cc7d7bfab22fb54986c90fb3aa17e29e741bb5c993",
+        "B": "0af218e2bfdd7b74c9b676aa4fae96a70a60794a2d72b1e087d77cd67e82f314",
+        "C": "94cb83e4ce39d9b3fb0237236b1c99c5736c4938547c24308014465af232f4d8",
+        "D": "8c32c739fbdea4c0b058417f5148941da91cd843a9c1ea7b720c8e13227ebb5b"
+      },
+      "ok": true,
+      "limit": false,
+      "interrupted": false,
+      "error": null,
+      "raw": "grading/h08-1.jsonl"
+    },
+    {
+      "id": "h09",
+      "attempt": 1,
+      "date": "2026-12-16T00:55:44+00:00",
+      "answer_sha256": {
+        "A": "4d0525be8f104a7c418ba0603e2f6be4e1c850645e10623d09becf1ce18d8fb6",
+        "B": "e735fb0edd22b670dfbad0dadb97de4a9d5bd7ec87210283cd00f931fa960cb0",
+        "C": "278952f302dcc6c36bc2d914b91c8cffa547f6d1b24f05ba964f69187125d11b",
+        "D": "f65452a090d990a6798087aab2d13cbfa9c4e24a362cbc0d585eb465e91a8279"
+      },
+      "ok": true,
+      "limit": false,
+      "interrupted": false,
+      "error": null,
+      "raw": "grading/h09-1.jsonl"
+    },
+    {
+      "id": "h12",
+      "attempt": 1,
+      "date": "2026-12-16T00:55:46+00:00",
+      "answer_sha256": {
+        "A": "5d53733ddfc330332965c6dc2aa3686569cdaac36f89efe58e9ea8ee5c8a575a",
+        "B": "bae19f56c4ad683b71c70c8fc54368f7cd30e05bf5faf22498f898c6e940ac16",
+        "C": "147873373e175923927211437713552d0ac527c9d0ab67ef3fe166e90f9cb2cd",
+        "D": "2ae07cc6e39d29d4c3879f0e3724a16904609683dacb854c49abbb87ba4af41f"
+      },
+      "ok": true,
+      "limit": false,
+      "interrupted": false,
+      "error": null,
+      "raw": "grading/h12-1.jsonl"
+    },
+    {
+      "id": "h11",
+      "attempt": 1,
+      "date": "2026-12-16T07:37:41+00:00",
+      "answer_sha256": {
+        "A": "b78f91fc71591819cae721507c12e1db01a2f2798e7da95cf5d9018132f9c1f1",
+        "B": "bae74ebcd91d9e85e49b6bbd22a0bbde2d8be42fa524457a772a14051f4dcdce",
+        "C": "48523935f3b049ae4523757e3d1a7be542c629cfa66b968e3aa9e0902809e3f3",
+        "D": "1b82f7cfab712fb4511c26cadd0c177d6a356bc83d58331707a04135ffe3fe4a"
+      },
+      "ok": true,
+      "limit": false,
+      "interrupted": false,
+      "error": null,
+      "raw": "grading/h11-1.jsonl"
+    },
+    {
+      "id": "h10",
+      "attempt": 1,
+      "date": "2026-12-16T07:37:41+00:00",
+      "answer_sha256": {
+        "A": "8891f847cd18064454ef37570fe4a4946ce4015126f11459e3cd9a14005ef786",
+        "B": "7ef83dda8400c0f66129b99fecbe3394382849763156339b5d9db6aedf54c175",
+        "C": "1e7d7ce4c17e874feec192eebbb5a3983a007fd3206dbb7b3fbb1f1c0aed0462",
+        "D": "a96e48a8b301dccbcbc8007f0685107cbab68a62eb3f89785b3078fd5a21fea5"
+      },
+      "ok": true,
+      "limit": false,
+      "interrupted": false,
+      "error": null,
+      "raw": "grading/h10-1.jsonl"
+    }
+  ]
+}
